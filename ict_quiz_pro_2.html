@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎓 ICT Quiz Pro</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #2563eb; --blue-dark: #1d4ed8; --blue-light: #eff6ff;
+      --green: #22c55e; --green-bg: #dcfce7; --green-text: #166534;
+      --red: #ef4444; --red-bg: #fee2e2; --red-text: #991b1b;
+      --yellow: #f59e0b; --purple: #8b5cf6;
+      --gray: #64748b; --gray-light: #f1f5f9; --gray-border: #e2e8f0; --text: #1e293b;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%); padding: 16px; overflow-x: hidden; }
+
+    /* HOME */
+    .home-wrap { max-width: 960px; margin: 0 auto; }
+    .home-title { text-align: center; padding: 28px 0 32px; }
+    .home-title h1 { font-size: 2.8rem; font-weight: 900; color: #fff; }
+    .home-title p { color: #bfdbfe; font-size: 1rem; margin-top: 6px; }
+
+    .xp-panel { background: rgba(255,255,255,.15); backdrop-filter: blur(8px); border-radius: 16px; padding: 18px 22px; margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 16px; }
+    .xp-avatar { font-size: 2.2rem; }
+    .xp-info { flex: 1; }
+    .xp-info .lv { font-size: .75rem; font-weight: 700; color: #bfdbfe; text-transform: uppercase; letter-spacing: 1px; }
+    .xp-info .nm { font-size: 1.1rem; font-weight: 800; }
+    .xp-bar-wrap { height: 8px; background: rgba(255,255,255,.3); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .xp-bar-fill { height: 100%; background: #fbbf24; border-radius: 99px; transition: width .5s; }
+    .xp-nums { font-size: .75rem; color: #bfdbfe; margin-top: 3px; }
+    .streak-badge { background: rgba(251,191,36,.2); border: 2px solid #fbbf24; border-radius: 12px; padding: 10px 14px; text-align: center; }
+    .streak-badge .fire { font-size: 1.6rem; }
+    .streak-badge .snum { font-size: 1.3rem; font-weight: 900; color: #fbbf24; }
+    .streak-badge .slabel { font-size: .68rem; color: #fde68a; }
+
+    .section-box { background: rgba(255,255,255,.12); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+    .section-box h3 { font-size: .8rem; font-weight: 700; color: #bfdbfe; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .mode-card { background: #fff; border-radius: 12px; padding: 18px 14px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all .18s; }
+    .mode-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+    .mode-card.selected { border-color: var(--blue); background: var(--blue-light); }
+    .mode-card .mc-icon { font-size: 2rem; margin-bottom: 6px; }
+    .mode-card h4 { font-size: .88rem; font-weight: 800; color: var(--text); }
+    .mode-card p { font-size: .72rem; color: var(--gray); margin-top: 3px; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .cat-btn { background: #fff; border: 2px solid transparent; border-radius: 12px; padding: 16px 18px; text-align: left; cursor: pointer; transition: all .15s; }
+    .cat-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.12); border-color: var(--blue); }
+    .cat-btn h3 { font-size: .9rem; font-weight: 700; color: var(--text); }
+    .cat-btn .meta { font-size: .75rem; color: var(--gray); margin-top: 3px; }
+
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); color: #fff; font-size: .88rem; font-weight: 600; }
+    .setting-row:last-child { border-bottom: none; }
+    .toggle { width: 42px; height: 22px; background: rgba(255,255,255,.25); border-radius: 99px; position: relative; cursor: pointer; transition: background .2s; border: none; }
+    .toggle.on { background: #22c55e; }
+    .toggle::after { content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .2s; }
+    .toggle.on::after { left:22px; }
+    select.sel { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 5px 10px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    select.sel option { color: var(--text); background: #fff; }
+
+    .play-all-box { background: rgba(255,255,255,.15); backdrop-filter:blur(8px); border-radius: 14px; padding: 24px; text-align: center; color: #fff; margin-bottom: 20px; }
+    .play-all-box p { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+    .btn-white { background: #fff; color: var(--blue); font-weight: 700; font-size: .95rem; border: none; border-radius: 10px; padding: 12px 28px; cursor: pointer; transition: background .15s; }
+    .btn-white:hover { background: var(--blue-light); }
+    .extra-btns { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .extra-btns .btn-white { font-size: .82rem; padding: 9px 18px; }
+
+    /* QUIZ */
+    .quiz-wrap { max-width: 580px; margin: 0 auto; }
+    .quiz-header { color: #fff; margin-bottom: 16px; }
+    .qh-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .qh-top h1 { font-size: 1.5rem; font-weight: 800; }
+    .qh-top .sub { font-size: .75rem; color: #bfdbfe; margin-top: 2px; }
+    .qh-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .badge { background: rgba(255,255,255,.2); border-radius: 99px; padding: 5px 12px; font-size: .85rem; font-weight: 700; white-space: nowrap; color: #fff; }
+    .badge.streak { background: rgba(251,191,36,.3); color: #fbbf24; border: 1px solid #fbbf24; }
+    .badge.timer { min-width: 50px; text-align: center; }
+    .badge.timer.danger { background: rgba(239,68,68,.3); color: #fca5a5; border: 1px solid #ef4444; }
+    .progress-bar { width: 100%; height: 7px; background: rgba(255,255,255,.3); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fff; border-radius: 99px; transition: width .4s; }
+
+    .lifelines { display: flex; gap: 8px; margin-bottom: 12px; justify-content: center; flex-wrap: wrap; }
+    .ll-btn { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; transition: all .15s; }
+    .ll-btn:hover:not(:disabled) { background: rgba(255,255,255,.28); }
+    .ll-btn:disabled, .ll-btn.used { opacity: .3; cursor: default; }
+
+    .card { background: #fff; border-radius: 18px; box-shadow: 0 16px 50px rgba(0,0,0,.14); padding: 28px; margin-bottom: 14px; position: relative; overflow: hidden; }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius:18px 18px 0 0; }
+    .q-num { font-size: .7rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .q-text { font-size: 1.12rem; font-weight: 700; color: var(--text); line-height: 1.55; margin-bottom: 20px; }
+
+    .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+    .opt-btn { width: 100%; border: 2px solid var(--gray-border); border-radius: 11px; padding: 12px 14px; text-align: left; cursor: pointer; font-size: .9rem; font-weight: 600; background: var(--gray-light); color: var(--text); transition: all .15s; display: flex; align-items: flex-start; gap: 10px; }
+    .opt-btn:not(:disabled):hover { border-color: var(--blue); background: var(--blue-light); transform: scale(1.01); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green-text); }
+    .opt-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
+    .opt-btn.neutral-after { opacity: .4; }
+    .opt-btn.eliminated { opacity: .18; pointer-events: none; text-decoration: line-through; }
+    .opt-label { flex-shrink:0; width:24px; height:24px; border-radius:7px; background:#e2e8f0; color:var(--gray); font-size:.78rem; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+    .opt-btn.correct .opt-label { background:var(--green); color:#fff; }
+    .opt-btn.wrong .opt-label { background:var(--red); color:#fff; }
+
+    .feedback { padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: .9rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; animation: popIn .22s ease; }
+    .feedback.correct { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green); }
+    .feedback.wrong { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red); }
+    .feedback .xp-e { font-size: .78rem; margin-left: auto; }
+
+    .btn-next { width:100%; background:var(--blue); color:#fff; font-size:.95rem; font-weight:700; border:none; border-radius:11px; padding:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s; animation:popIn .22s ease; }
+    .btn-next:hover { background: var(--blue-dark); }
+
+    .score-bar { background: rgba(255,255,255,.15); border-radius: 10px; padding: 12px 18px; color: #fff; font-weight: 600; font-size: .82rem; display: flex; justify-content: space-between; }
+
+    /* RESULTS */
+    .results-bg { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .results-card { background:#fff; border-radius:22px; box-shadow:0 20px 70px rgba(0,0,0,.2); padding:40px 28px; max-width:440px; width:100%; text-align:center; }
+    .results-card h1 { font-size:1.8rem; font-weight:800; color:var(--text); margin-bottom:18px; }
+    .big-score { font-size:4.5rem; font-weight:900; color:var(--blue); line-height:1; }
+    .score-sub { font-size:.9rem; color:var(--gray); margin-top:5px; }
+    .pct { font-size:1.8rem; font-weight:800; color:var(--text); margin:8px 0; }
+    .verdict { margin:16px 0; background:var(--gray-light); border-radius:11px; padding:14px; font-size:1rem; font-weight:600; color:#374151; }
+    .stats-row { display:flex; gap:8px; margin:16px 0; }
+    .stat-box { flex:1; background:var(--gray-light); border-radius:10px; padding:12px 8px; text-align:center; }
+    .stat-box .sv { font-size:1.3rem; font-weight:900; }
+    .stat-box .sl { font-size:.68rem; color:var(--gray); margin-top:2px; }
+    .stat-box.green .sv { color:var(--green); } .stat-box.red .sv { color:var(--red); } .stat-box.yellow .sv { color:var(--yellow); } .stat-box.purple .sv { color:var(--purple); }
+    .btn-primary { width:100%; background:var(--blue); color:#fff; font-size:.95rem; font-weight:700; border:none; border-radius:11px; padding:14px; cursor:pointer; margin-bottom:9px; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s; }
+    .btn-primary:hover { background:var(--blue-dark); }
+    .btn-secondary { width:100%; background:var(--gray-light); color:#374151; font-size:.95rem; font-weight:700; border:none; border-radius:11px; padding:14px; cursor:pointer; margin-bottom:9px; transition:background .15s; }
+    .btn-secondary:hover { background:var(--gray-border); }
+
+    /* REVIEW */
+    .review-wrap { max-width:680px; margin:0 auto; padding-bottom:40px; }
+    .review-header { color:#fff; text-align:center; padding:24px 0 18px; }
+    .review-header h1 { font-size:1.7rem; font-weight:800; }
+    .review-item { background:#fff; border-radius:14px; padding:20px; margin-bottom:12px; }
+    .review-item .rq { font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:12px; }
+    .review-item .ro { font-size:.85rem; padding:8px 12px; border-radius:7px; margin-bottom:5px; display:flex; gap:8px; align-items:flex-start; }
+    .ro.rc { background:var(--green-bg); color:var(--green-text); } .ro.rw { background:var(--red-bg); color:var(--red-text); } .ro.rn { color:var(--gray); }
+    .rbadge { font-size:.68rem; font-weight:800; margin-left:auto; flex-shrink:0; padding:2px 7px; border-radius:99px; }
+    .rbadge.c { background:var(--green); color:#fff; } .rbadge.w { background:var(--red); color:#fff; }
+
+    /* LEADERBOARD */
+    .lb-wrap { max-width:520px; margin:0 auto; padding:24px 0 40px; }
+    .lb-header { color:#fff; text-align:center; margin-bottom:18px; }
+    .lb-header h1 { font-size:1.8rem; font-weight:900; }
+    .lb-card { background:#fff; border-radius:18px; padding:20px; }
+    .lb-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--gray-light); }
+    .lb-row:last-child { border-bottom:none; }
+    .lb-rank { font-size:1.2rem; font-weight:900; width:32px; text-align:center; color:var(--gray); }
+    .lb-rank.gold { color:#f59e0b; } .lb-rank.silver { color:#94a3b8; } .lb-rank.bronze { color:#b45309; }
+    .lb-name { flex:1; font-weight:700; color:var(--text); }
+    .lb-score { font-weight:800; color:var(--blue); }
+    .lb-empty { text-align:center; color:var(--gray); padding:28px; }
+
+    /* UTIL */
+    .nav-back { display:inline-flex; align-items:center; gap:5px; color:rgba(255,255,255,.8); font-weight:700; font-size:.85rem; cursor:pointer; margin-bottom:12px; background:none; border:none; padding:0; }
+    .nav-back:hover { color:#fff; }
+    .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-80px); background:#1e293b; color:#fff; padding:11px 22px; border-radius:99px; font-weight:700; font-size:.88rem; z-index:9999; transition:transform .3s; pointer-events:none; white-space:nowrap; }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    #confetti-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9998; }
+    .xp-pop { position:fixed; font-size:1.2rem; font-weight:900; color:#fbbf24; pointer-events:none; z-index:9999; animation:xpFloat 1.1s ease forwards; }
+
+    @keyframes xpFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-55px) scale(1.3)} }
+    @keyframes popIn { 0%{opacity:0;transform:scale(.93)} 100%{opacity:1;transform:scale(1)} }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+    @media(max-width:480px) {
+      .home-title h1 { font-size:2rem; }
+      .card { padding:20px; }
+      .q-text { font-size:1rem; }
+      .stats-row { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+<div id="app"></div>
+<script>
+// ══════════════════════════════════════════
+//  QUESTIONS — 338 questions from PDFs
+// ══════════════════════════════════════════
+const allQuestions = [
+  // ─── AKT VA RAQAMLI IQTISODIYOT ───
+  {q:"AKTning iqtisodiyotdagi asosiy vazifasi nimadan iborat?",options:["Ma'lumotlarni yig'ish, saqlash, qayta ishlash va tarqatish orqali iqtisodiy jarayonlarni samarali boshqarish va qaror qabul qilishni ta'minlash","Yangi texnologiyalarni sotib olish va o'rnatish bilan cheklanadi","Ishchi kuchini kamaytirish va avtomatlashtirishni cheklashga xizmat qiladi","Ma'lumotlarni saqlash va arxivlash bilan chegaralanadi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"Raqamli iqtisodiyot tushunchasi qaysi omil bilan bevosita bog'liq?",options:["Axborot va raqamli texnologiyalar, internet va ma'lumot resurslarining keng qo'llanilishi bilan","An'anaviy sanoat ishlab chiqarishning o'sishi bilan","Davlat tomonidan moliyalashtiriladigan loyihalar bilan","Internetning mavjudligi bilan cheklanadi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT joriy etilishi korxona samaradorligiga qanday ta'sir ko'rsatadi?",options:["Ish jarayonlarini avtomatlashtirish, xarajatlarini kamaytirish va unumdorlikni oshirish orqali samaradorlikni yaxshilaydi","Har doim xarajatlarni oshiradi va samaradorlikni pasaytiradi","Kadrlar sonini kamaytiradi, boshqa hech narsani o'zgartirmaydi","Samaradorlikka hech qanday ta'sir qilmaydi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT yordamida boshqaruv jarayonlarining avtomatlashtirilishi nimani ta'minlaydi?",options:["Tezroq va aniqroq qaror qabul qilish, xatoliklarni kamaytirish va resurslardan samarali foydalanishni","Qaror qabul qilishni sekinlashtiradi va xatoliklarni ko'paytiradi","Hisobotlarni chop etishni osonlashtiradi","Boshqaruvni murakkablashtiradi va qo'shimcha xodimlar talab qiladi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT iqtisodiyotning qaysi sohasida eng tez joriy etiladi?",options:["Moliya, savdo va xizmat ko'rsatish sohalarida","Qishloq xo'jaligi va og'ir sanoatda","Davlat idoralarida","Ta'lim muassasalarida"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"Axborot resurslari iqtisodiy resurs sifatida qanday xususiyatga ega?",options:["Cheksiz ko'paytirilishi, qayta ishlanishi va qiymat yaratishi bilan farqlanadi","Cheklangan va bir marta ishlatilgandan keyin tugaydi","Moddiy shaklda mavjud bo'ladi","Hech qanday qiymat yaratmaydi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT rivoji mehnat bozoriga qanday ta'sir qiladi?",options:["Yangi kasblar va ko'nikmalar paydo bo'ladi, ayrim oddiy ishlar avtomatlashtiriladi","Eski kasblarni saqlab qoladi va yangilarini yaratmaydi","Ish o'rinlarini umuman yo'q qilmaydi","Mehnat bozorini salbiy tomondan o'zgartiradi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKTning moliya sohasidagi roli qaysi jarayonda yaqqol namoyon bo'ladi?",options:["Elektron to'lovlar, bank operatsiyalari va moliyaviy tahlil jarayonlarida","Qog'oz hujjatlar bilan ishlashda","Ofis jihozlarini sotib olishda","Reklama kampaniyalarida"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKTning logistika sohasidagi vazifasi nimadan iborat?",options:["Ta'minot zanjirini boshqarish, yuklarni kuzatish va optimallashtirish","Yuklarni tashishni kechiktirish","Omborlarni qurish","Logistikani murakkablashtirish"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT joriy etilmagan iqtisodiyotning asosiy kamchiligi nima?",options:["Ma'lumot yetishmovchiligi, past samaradorlik va raqobatbardosh bo'lmaslik","Haddan tashqari yuqori texnologik rivojlanish","Kadrlar sonining ortiqchaligi","Xarajatlarning juda pastligi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT asosidagi innovatsiyalar nimani ta'minlaydi?",options:["Yangi mahsulot va xizmatlar, biznes-modellar va jarayonlar samaradorligini","Eski mahsulotlarning narxini pasaytirish","Innovatsiyalarni to'xtatish","Marketingni o'zgartirish"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"Raqamli texnologiyalar raqobat muhitiga qanday ta'sir qiladi?",options:["Bozorda tezkor innovatsiyalar, mahsulotlar farqlanishi va raqobat ustunligini o'zgartiradi","Bozorda hech qanday o'zgarish keltirmaydi","Raqobatni pasaytiradi","Katta kompaniyalarga foyda keltiradi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT yordamida masofaviy ishlash nimani ta'minlaydi?",options:["Joydan mustaqil ishlash, moslashuvchan ish grafigi va aloqa imkoniyatlarini","Ofisda ishlashni majburiy qiladi","Ish vaqtini qisqartiradi va samarasiz qiladi","Aloqa imkoniyatlarini butunlay yo'q qiladi"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKTning strategik ahamiyati nimada?",options:["Iqtisodiy o'sishni rag'batlantirish, raqobatbardoshlikni oshirish va milliy xavfsizlikni ta'minlash","Texnik xodimlar sonini ko'paytirishda","Qisqa muddatli foyda olishda","Strategik ahamiyatga ega emas"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKTning iqtisodiy o'sishga ta'siri qaysi mexanizm orqali eng samarali namoyon bo'ladi?",options:["Innovatsiyalar, mehnat unumdorligini oshirish va yangi bozorlar yaratish orqali","Xarajatlarning oshishi orqali","Eski usullarni saqlab qolish orqali","Mehnat unumdorligini pasaytirish orqali"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"Raqamli transformatsiya jarayonida AKTning strategik roli nimadan iborat?",options:["Tashkilotlarni digitalizatsiya qilish, jarayonlarni qayta loyihalash va biznes-modellarni yangilash","Eski tizimlarni saqlab qolish","Transformatsiyani sekinlashtirish","Apparatni yangilash"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"AKT asosida shakllangan iqtisodiyotda asosiy ishlab chiqarish omili qaysi biri hisoblanadi?",options:["Axborot va ma'lumot resurslari","Ishchi kuchi","Tabiiy resurslar","Moliyaviy kapital"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+  {q:"Raqamli iqtisodiyot sharoitida raqobat ustunligi nimaga asoslanadi?",options:["Ma'lumotni tez va samarali ishlatish, texnologik innovatsiyalar va servis sifatiga","Narxni pasaytirishga","Raqobatni yo'q qilishga","An'anaviy usullarni saqlashga"],answer:0,category:"AKT va raqamli iqtisodiyot"},
+
+  // ─── AT INFRATUZILMASI ───
+  {q:"Axborot texnologiyalari infratuzilmasi tushunchasi qaysi elementlarni o'z ichiga oladi?",options:["Jismoniy uskunalari, tarmoqlar, serverlar, dasturiy ta'minot va xavfsizlik vositalari","Kompyuterlar bilan cheklanadi","Ofis mebellari","Printerlar"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining iqtisodiy tizimdagi asosiy vazifasi nimadan iborat?",options:["Axborot oqimini ta'minlash, xizmatlarni qo'llab-quvvatlash va biznes jarayonlarini avtomatlashtirish","Elektr energiyasini tejash","Qog'oz sarfini kamaytirish","Tizimni murakkablashtirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Axborot texnologiyalari infratuzilmasi tushunchasi yondashuv orqali eng to'liq ifodalanadi?",options:["Kompleks yondashuv – texnik, dasturiy, tarmoq va tashkiliy elementlarni birgalikda ko'rib chiqish","Texnik uskunalarni hisobga olgan holda","Dasturiy ta'minot va interfeyslarga asoslangan","Iqtisodiy samaradorlikni hisobga olmagan holda"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining asosiy maqsadi nimadan iborat?",options:["Tashkilotning axborot ehtiyojlarini ishonchli va samarali ta'minlash","Narxni pasaytirish va xarajatlarni minimallashtirish","Yangi texnologiyalarni sotib olish","Tizimni murakkablashtirish va qo'shimcha xodimlar talab qilish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Quyidagilardan qaysi biri AT infratuzilmasining texnik komponenti hisoblanadi?",options:["Serverlar, kommutatorlar, yo'riqnoma (router) va saqlash tizimlari","Ofis mebellari va stullar","Qog'oz hujjatlar va arxivlar","Moliyaviy hisobotlar"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Dasturiy infratuzilmaning asosiy vazifasi nimadan iborat?",options:["Ilovalarni ishga tushirish, xizmatlarni boshqarish va integratsiyani ta'minlash","Apparatni boshqarish","Elektr energiyasini tejash","Tizimni sekinlashtirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Tarmoq infratuzilmasining iqtisodiy tizimdagi o'rni nimada?",options:["Ma'lumot almashinuvi, onlayn xizmatlar va biznes jarayonlarini qo'llab-quvvatlash","Lokal kompyuterlarni ulash","Printerlarni ulash","Tarmoqni cheklash va xavfsizligini pasaytirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasida axborot xavfsizligi nimani ta'minlaydi?",options:["Ma'lumotlarning maxfiyligi, butunligi va mavjudligini","Ma'lumotlarni ochiq qoldirish","Narxlarni pasaytirish","Tizimni zaiflashtirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining samaradorligi qaysi omilga eng ko'p bog'liq?",options:["Uskuna va dasturiy ta'minotning zamon talablariga mosligi hamda boshqaruv yondashuvi","Eski uskunalarni saqlashga","Xodimlar sonini ko'paytirishga","Tizimni murakkablashtirishga"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasi rivojlanishida 'Edge computing' ning ahamiyati nimada?",options:["Ma'lumotlarni joyda tez qayta ishlash, kechikishni kamaytirish va tarmoqli yukni kamaytirish","Ma'lumotlarni markaziy serverga yuborishni majburiy qilish","Bulutni butunlay rad etish","Tizimni sekinlashtirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining ishonchliligi qaysi mexanizm orqali ta'minlanadi?",options:["Redundans, zaxira nusxalash, monitoring va uzluksiz texnik xizmat orqali","Bitta serverdan foydalanish","Tizimni o'chirib qo'yish","Xavfsizlikni pasaytirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining rivojlanish tendensiyalaridan biri qaysi?",options:["Bulutlashuv, avtomatlashtirish va xavfsizlikni kuchaytirish","Eski texnologiyalarni saqlash","Tarmoqni butunlay yopish","Ma'lumot almashinuvini cheklash"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining strategik ahamiyati nimada namoyon bo'ladi?",options:["Korxona raqobatbardoshligini va barqarorligini ta'minlashda","Qisqa muddatli foydada","Xarajatlarning oshishida","Tizimni zaiflashtirishda"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasini rivojlantirishda eng samarali yondashuv qaysi?",options:["Bosqichma-bosqich, xavfsizlik va biznes-maqsadlarni hisobga olgan integratsiyalashgan yondashuv","Bitta texnologiyaga asoslanish","Tizimni murakkablashtirish","Eski usullarni saqlab qolish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining barqaror ishlashi qaysi shart bilan ta'minlanadi?",options:["Doimiy texnik xizmat, yangilanish va xavfsizlik nazorati","Tizimni bir marta o'rnatish va unutish","Xavfsizlikni pasaytirish","Apparatni yangilamaslik"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Iqtisodiy ob'ektning AT infratuzilmasi tushunchasi qaysi yondashuv asosida to'liq ochib beriladi?",options:["Funktsional yondashuv – xizmatlar, resurslar va jarayonlar asosida","Texnik jihatdan","Moliyaviy jihatdan","Tizimni cheklash"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Quyidagilardan qaysi biri iqtisodiy ob'ekt AT infratuzilmasining asosiy texnik komponenti hisoblanadi?",options:["Lokal serverlar va tarmoq uskunalari","Ofis stullari","Qog'oz hujjatlar","Printerlar"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Tarmoq infratuzilmasining iqtisodiy ob'ekt uchun ahamiyati nimada?",options:["Resurslarga kirishni ta'minlash va jarayonlarni avtomatlashtirish","Internetni cheklash","Tizimni sekinlashtirish","Aloqani butunlay uzish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Iqtisodiy ob'ekt AT infratuzilmasining funksional samaradorligi nimaga bog'liq?",options:["Arxitektura dizayni, integratsiya va boshqaruv jarayonlariga","Narxga","Eski uskunalarga","Tizimni murakkablashtirishga"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining ishonchliligi qaysi omil orqali ta'minlanadi?",options:["Zaxira va tiklash rejalarini, monitoring va redundans","Bitta serverdan foydalanish","Tizimni o'chirish","Xavfsizlikni pasaytirish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Iqtisodiy ob'ekt infratuzilmasida integratsiya nimani anglatadi?",options:["Turli tizimlar va xizmatlarni birlashtirish, ma'lumot almashinuvini yo'lga qo'yish","Tizimlarni ajratish","Ma'lumot almashinuvini to'xtatish","Bitta tizimdan foydalanish"],answer:0,category:"AT infratuzilmasi"},
+  {q:"AT infratuzilmasining strategik ahamiyati iqtisodiy ob'ekt uchun nimada?",options:["Operatsion samaradorlik va yangi xizmatlar imkoniyati yaratishda","Xarajatlarning oshishida","Tizimni sekinlashtirishda","Eski usullarni saqlashda"],answer:0,category:"AT infratuzilmasi"},
+  {q:"Iqtisodiy ob'ekt AT infratuzilmasini rivojlantirishda qaysi yondashuv eng samarali hisoblanadi?",options:["Biznes ehtiyojlariga asoslangan va xavfsizlikni birinchi o'ringa qo'ygan yondashuv","Texnik jihatdan","Tizimni murakkablashtirish","Eski texnologiyalarni saqlash"],answer:0,category:"AT infratuzilmasi"},
+
+  // ─── DASTURIY MAHSULOTLAR ───
+  {q:"Iqtisodiy masalalarni yechishda qo'llaniladigan dasturiy mahsulotlarni tasniflashning asosiy mezoni qaysi?",options:["Funksional maqsad va foydalanuvchi auditoriyasi (masalan, buxgalteriya, ERP, analiz)","Narx bo'yicha","Rangi bo'yicha","Hajmi bo'yicha"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Maxsus iqtisodiy dasturiy mahsulotlarning asosiy xususiyati nimada?",options:["Sanoat yoki tashkilotga xos talablarni qondirishga mo'ljallanganligi","Umumiy va har kim uchun bir xil bo'lishi","Bepul bo'lishi","Oddiy vazifalarni bajarishi"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Quyidagilardan qaysi biri buxgalteriya hisobi dasturlari turkumiga kiradi?",options:["1C, QuickBooks kabi buxgalteriya ilovalari","O'yin dasturlari","Video montaj dasturlari","Matn muharrirlari"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Quyidagi dasturlardan qaysi biri iqtisodiy-statistik tahlil uchun mo'ljallangan?",options:["SPSS, Stata yoki R kabi statistik paketlar","Matn muharrirlari","O'yin dasturlari","Grafik dizayn dasturlari"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Iqtisodiy modellashtirishda qo'llaniladigan dasturiy vositalarning asosiy vazifasi nimadan iborat?",options:["Ma'lumotlarni tahlil qilish, prognozlash va ssenariylarni yaratish","Matn yozish","Rasmlar chizish","O'yin o'ynash"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Quyidagilardan qaysi biri moliyaviy tahlil dasturlari turiga kiradi?",options:["Excel, MATLAB yoki moliyaviy tahlilga mo'ljallangan paketlar","Video muharrirlari","O'yin dasturlari","Matn muharrirlari"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Iqtisodiy masalalarni yechishda qo'llaniladigan dasturiy mahsulotlarning hayotiy sikli nimani ifodalaydi?",options:["Dasturiy ta'minotni ishlab chiqish, joriy etish, qo'llab-quvvatlash va yangilash bosqichlarini","Bitta bosqichdan iborat","Sotib olish bosqichini","O'chirish bosqichini"],answer:0,category:"Dasturiy mahsulotlar"},
+  {q:"Iqtisodiy masalalarni yechishda dasturiy mahsulot tanlashda qaysi omil hal qiluvchi hisoblanadi?",options:["Dastur funksionalligi va tashkilotning talablariga mosligi","Narxi","Rangi","Hajmi"],answer:0,category:"Dasturiy mahsulotlar"},
+
+  // ─── MATNLI HUJJATLAR ───
+  {q:"Matnli hujjatlarini qayta ishlash texnologiyalarining asosiy vazifasi nimadan iborat?",options:["Hujjatlarni yaratish, tahrirlash, formatlash va boshqarish","Chop etish","Saqlash","O'chirish"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Quyidagilardan qaysi biri matn muharriri (text editor)ga xos xususiyat hisoblanadi?",options:["Yengil vaznli tahrir, oddiy matn bilan ishlash va sintaksis qo'llab-quvvatlash","Keng formatlash imkoniyatlari, dizayn va hujjat shablonlari bilan ishlash","Rasmlar va diagrammalarni avtomatik joylashtirish","PDF formatida saqlash va chop etish"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matn protsessorlari (Word Processor) matn muharrirlaridan qaysi jihati bilan farqlanadi?",options:["Keng formatlash imkoniyatlari, dizayn va hujjat shablonlari bilan","Yengil vaznli tahrir va sintaksis qo'llab-quvvatlash bilan","Kod yozish va dasturlash uchun mo'ljallanganligi bilan","Bulutda ishlash imkoniyati bilan"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Quyidagilardan qaysi biri matnli hujjatlarni avtomatlashtirilgan qayta ishlash texnologiyasiga kiradi?",options:["OCR (optik belgilarni tanish) va hujjatlarni boshqarish tizimlari","Oddiy matn muharrirlari","Excel jadval dasturlari","PowerPoint slayd yaratish vositalari"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlashda uslub (style)lardan foydalanish nimani ta'minlaydi?",options:["Hujjatlarda bir xildagi formatlash va tezkor dizayn o'rnatishni","Har bir sahifani alohida qo'lda formatlash zaruratini","Matnni katta harflarga aylantirishni","Rangli shriftlarni majburiy qilishni"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlashda formatlash tushunchasi nimani anglatadi?",options:["Matn ko'rinishi, sahifa tartibi va elementlarning joylashuvi","Matnni nusxalash va joylashtirishni","Hujjatni PDFga aylantirishni","Shrift o'lchamini o'zgartirishni"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlashda metadataning ahamiyati nimada?",options:["Hujjatlarni qidirish, boshqarish va kontekstni aniqlash imkonini beradi","Hujjat hajmini oshirishda","Chop etish tezligini oshirishda","Matnni o'chirishda yordam beradi"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlashda shablonlardan foydalanishning iqtisodiy samarasi nimada?",options:["Ish vaqti tejashi, standartizatsiya va xatoliklarni kamaytirish","Har doim qo'shimcha xarajatlar keltirib chiqarish","Hujjatlarni murakkablashtirish","Dizaynni yomonlashtirish"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlashda ko'p formatli qo'llab-quvvatlash nimani anglatadi?",options:["Turli fayl formatlari bilan moslash va o'zaro almashinish imkoniyati","Bitta formatda (.txt) saqlashni","PDF formatini qo'llab-quvvatlashni","Formatlarni butunlay cheklashni"],answer:0,category:"Matnli hujjatlar"},
+  {q:"Matnli hujjatlarni qayta ishlash texnologiyalarining rivojlanish tendensiyasi qaysi yo'nalishda?",options:["Avtomatlashtirish, NLP integratsiyasi va bulutga ko'chish","Qog'oz hujjatlarga qaytish","Oddiy matn muharrirlarini saqlash","Texnologiyalarni butunlay to'xtatish"],answer:0,category:"Matnli hujjatlar"},
+
+  // ─── EXCEL ───
+  {q:"Excel'da sheet nima?",options:["Elektron jadvaldagi alohida ish varaqi (worksheet)","Butun faylning nomi","Diagrammalar joylashgan bo'lim","Formulalar yoziladigan maxsus maydon"],answer:0,category:"Excel"},
+  {q:"Excel faylini saqlash uchun qaysi tugma ishlatiladi?",options:["Saqlash uchun odatda Save (Ctrl+S) tugmasi ishlatiladi","Print tugmasi","Insert tugmasi","Delete tugmasi"],answer:0,category:"Excel"},
+  {q:"MAX funksiyasi nimani hisoblaydi?",options:["Berilgan diapazondagi eng katta qiymatni","Berilgan diapazondagi eng kichik qiymatni","O'rtacha qiymatni","Yig'indini"],answer:0,category:"Excel"},
+  {q:"Agar siz A1 katakdagi matnni B1 katakka ko'chirmoqchi bo'lsangiz, qaysi amalni ishlatasiz?",options:["B1=A1 formulasi yoki nusxalash (copy-paste)","Cut va Paste","Delete tugmasi","Format menyusi"],answer:0,category:"Excel"},
+  {q:"Excel'da Filter funksiyasi nima qiladi?",options:["Jadvaldagi ma'lumotlarni belgilangan shartlarga ko'ra filtrlash imkonini beradi","Jadvaldagi barcha ma'lumotlarni o'chiradi","Rang bo'yicha tartiblaydi","Formulalarni o'chiradi"],answer:0,category:"Excel"},
+  {q:"Excel'da Insert Function nima qiladi?",options:["Formulalar va funksiyalarni tanlash va kiritishni osonlashtiradi","Yangi varaq qo'shadi","Matnni o'zgartiradi","Diagrammalarni o'chiradi"],answer:0,category:"Excel"},
+  {q:"Excel'da katak (cell) nima?",options:["Jadvaldagi ustun va qator kesishgan nuqtasi – ma'lumot birligi","Butun jadvalning nomi","Formulalar yoziladigan joy","Sarlavha qatori"],answer:0,category:"Excel"},
+  {q:"Excel'da SUM funksiyasi nima qiladi?",options:["Berilgan diapazondagi qiymatlar yig'indisini hisoblaydi","O'rtacha qiymatni hisoblaydi","Eng katta qiymatni topadi","Matnni birlashtiradi"],answer:0,category:"Excel"},
+  {q:"Agar siz A1 va B1 kataklarni qo'shmoqchi bo'lsangiz, qaysi formula to'g'ri?",options:["=A1+B1","=A1-B1","=A1*B1","=A1/B1"],answer:0,category:"Excel"},
+  {q:"IF funksiyasi nimaga ishlatiladi?",options:["Shartga bog'liq holda qiymat tanlash uchun","Har doim bir xil qiymatni chiqarish uchun","Matnni o'zgartirish uchun","Diagrammalarni yaratish uchun"],answer:0,category:"Excel"},
+
+  // ─── POWERPOINT ───
+  {q:"PowerPoint-da slayd shablonlarini qo'llash nima uchun ishlatiladi?",options:["Taqdimotda bir xil dizayn va formatni tez qo'llash uchun","Har bir slaydni alohida qo'lda dizayn qilish uchun","Animatsiyalarni o'chirish uchun","Matnni katta qilish uchun"],answer:0,category:"PowerPoint"},
+  {q:"PowerPoint-da animatsiya nima qiladi?",options:["Elementlarning ko'rinishi yoki harakati orqali vizual ta'sir yaratadi","Slaydni o'chiradi","Ranglarni o'zgartiradi","Matnni birlashtiradi"],answer:0,category:"PowerPoint"},
+  {q:"PowerPoint-da taymer qo'yish qaysi vazifani bajaradi?",options:["Slayd ko'rinish vaqti yoki avtoslayd o'tishini boshqaradi","Slaydni saqlaydi","Yangi slayd qo'shadi","Matnni o'chiradi"],answer:0,category:"PowerPoint"},
+  {q:"Taqdimotda sarlavha (title) qaysi elementga kiradi?",options:["Slaydning asosiy matn elementi – sarlavha blokiga","Pastki izohlar bo'limiga","Diagrammalar joylashgan joyga","Animatsiya sozlamalariga"],answer:0,category:"PowerPoint"},
+  {q:"PowerPoint-da Slide Master nima qiladi?",options:["Barcha slaydlar uchun umumiy dizayn va shablonlarni belgilaydi","Bitta slaydni o'zgartiradi","Videolarni qo'shadi","Slaydlarni o'chiradi"],answer:0,category:"PowerPoint"},
+  {q:"PowerPoint-da diagramma qo'shish uchun qaysi bo'lim ishlatiladi?",options:["Insert (Qo'shish) bo'limidagi Chart/Diagram opsiyasi","Design bo'limi","Transitions bo'limi","Animations bo'limi"],answer:0,category:"PowerPoint"},
+  {q:"PowerPoint-da video qo'shish uchun qaysi bo'lim ishlatiladi?",options:["Insert → Video bo'limi","Slide Show bo'limi","Review bo'limi","View bo'limi"],answer:0,category:"PowerPoint"},
+  {q:"Taqdimotda ishlatiladigan grafik elementlar (shartli belgilar, diagrammalar) nima maqsadda ishlatiladi?",options:["Ma'lumotlarni vizual tarzda tushunarli qilish uchun","Slaydni bezash uchun","Matnni katta qilish uchun","Animatsiyani sekinlashtirish uchun"],answer:0,category:"PowerPoint"},
+
+  // ─── TARMOQ TEXNOLOGIYALARI ───
+  {q:"Kompyuter tarmog'i deganda nima tushuniladi?",options:["Ikki yoki undan ortiq kompyuterlarning ma'lumot almashish imkonini beruvchi tizim","Bitta kompyuterning ichki qismlari","Printer va skanerlar","Elektr simlari"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Qaysi tarmoq turi eng kichik hududni qamrab oladi?",options:["LAN (Local Area Network)","WAN (Wide Area Network)","MAN (Metropolitan Area Network)","Internet"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Global tarmoq (WAN) ning asosiy xususiyati qaysi?",options:["Keng geografik hududni qamrab olishi va uzoq masofalarda tarmoq aloqasi","Bitta binoni qamrab olishi","Lokal printerlarni ulashi","Bitta kompyuterni boshqarishi"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Internet qaysi tarmoq turiga kiradi?",options:["Global (WAN) tarmog'i","LAN tarmog'i","MAN tarmog'i","Shaxsiy tarmoq"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"MAN tarmog'i asosan qaysi hududni qamrab oladi?",options:["Shaharning yoki kampus darajasidagi hududni","Butun dunyoni","Bitta xonani","Bitta shaharni butunlay"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Elektron tijorat nimani anglatadi?",options:["Internet orqali tovar va xizmatlarni sotish va sotib olish jarayoni","Oddiy do'konlarda savdo qilish","Qog'oz hujjatlar bilan savdo","Bank operatsiyalarini"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Qaysi internet xizmati masofadan bank operatsiyalarini bajarishga imkon beradi?",options:["Internet-banking yoki online banking xizmatlari","Elektron pochta","Video qo'ng'iroqlar","Oddiy veb-saytlar"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Bulutli texnologiyalar iqtisodiyotda asosan nima uchun qo'llaniladi?",options:["Resurslarni tejash, oson kengaytirish va xizmatlarni tez joriy etish uchun","Qimmat uskunalarni sotib olish uchun","Ma'lumotlarni yo'qotish uchun","Eski tizimlarni saqlash uchun"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Qaysi xizmat korxonalar o'rtasida tezkor aloqa o'rnatishga xizmat qiladi?",options:["Elektron pochta, korporativ messenjerlar va ERP tizimlari","Oddiy telefon qo'ng'iroqlari","Qog'oz xatlar","Faks mashinalari"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Onlayn marketingning asosiy afzalligi nimada?",options:["Cheklovlarsiz auditoriyaga tezkor yetib borish va samarali natijalarni o'lchash","Qimmat reklama uchun","Kichik auditoriyaga yetish","Qog'oz reklama uchun"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Tarmoq texnologiyalari iqtisodiy hisob-kitoblarda nimani ta'minlaydi?",options:["Ma'lumotlar almashinuvi, hamkorlik va real vaqt rejimidagi hisob-kitoblarni","Hisob-kitoblarni sekinlashtirish","Qog'oz hisob-kitoblar","Bank kartalarini"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Korxonalarda ERP tizimlari asosan nima uchun qo'llaniladi?",options:["Barcha bo'limlar jarayonlarini integratsiyalash va resurslarni boshqarish uchun","Bitta bo'limni boshqarish uchun","Marketing uchun","Ofis jihozlarini sotib olish uchun"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Masofaviy ishlash qaysi texnologiyaga asoslanadi?",options:["Internet, bulut xizmatlari va video-konferensiya vositalariga","Qog'oz hujjatlar va pochta","Oddiy telefonlar","Lokal tarmoq"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Onlayn ma'lumotlar bazalaridan foydalanish nimani yaxshilaydi?",options:["Ma'lumotlarni tezkor yangilash, ulashish va markazlashtirilgan boshqaruvni","Ma'lumotlarni yashirish va cheklashni","Qog'oz bazalarni","Eski ma'lumotlarni"],answer:0,category:"Tarmoq texnologiyalari"},
+  {q:"Tarmoq texnologiyalarining iqtisodiyotdagi asosiy roli nimadan iborat?",options:["Aloqa, ma'lumot almashinuvi va xizmat ko'rsatishlarni ta'minlash","Xarajatlarni oshirish","Tarmoqni cheklash","Ofis ichidagi aloqani"],answer:0,category:"Tarmoq texnologiyalari"},
+
+  // ─── MA'LUMOTLAR BAZASI ───
+  {q:"Ma'lumotlar bazasi deganda nima tushuniladi?",options:["Tuzilgan ma'lumotlar to'plami va ularni boshqarish tizimi","Bitta fayl","Qog'oz varaqlar","Rasmlar to'plami"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"Qaysi model eng keng tarqalgan ma'lumotlar bazasi modeli hisoblanadi?",options:["Relatsion model","Ierarxik model","Tarmoq modeli","Ob'ektga yo'naltirilgan model"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"Relatsion modelda ma'lumotlar qanday shaklda saqlanadi?",options:["Jadval (table) shaklida – satr va ustunlar","Daraxt shaklida","Bitta ustunda","Matn faylida"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"Ma'lumotlar bazasini loyihalashning asosiy bosqichi qaysi?",options:["Talablarni tahlil qilish va ER-modelni ishlab chiqish","Kod yozish","Server sotib olish","Foydalanuvchilarni o'qitish"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"ER-model asosan nima uchun ishlatiladi?",options:["Ma'lumotlar tuzilmasini vizual ko'rsatish va munosabatlarni aniqlash uchun","Hisob-kitoblar uchun","Animatsiya yaratish uchun","Matn yozish uchun"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"Ma'lumotlar bazasini boshqarish tizimi (MBBT) nima?",options:["Ma'lumotlarni saqlash, qidirish va boshqarish uchun dasturiy vosita","Printer drayveri","Video pleer","Oddiy matn muharriri"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"Qaysi MBBT relatsion tizimga misol bo'la oladi?",options:["MySQL, PostgreSQL yoki Oracle","Microsoft Paint","Notepad","Windows Media Player"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"MBBTning asosiy vazifalaridan biri qaysi?",options:["Ma'lumotlarni saqlash, olish va butunligini ta'minlash","Ma'lumotlarni o'chirish","Ranglarni o'zgartirish","Slaydlarni yaratish"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"MBBTda foydalanuvchi huquqlarini boshqarish nimani ta'minlaydi?",options:["Ma'lumotlarga ruxsatlar va xavfsizlikni","Barcha foydalanuvchilarga to'liq erkinlik berishni","Administratorlarga cheklovlarni qo'yishni","Ma'lumotlarni butunlay ochiq qoldirishni"],answer:0,category:"Ma'lumotlar bazasi"},
+  {q:"SQL tili asosan nima uchun ishlatiladi?",options:["Ma'lumotlar bazasiga so'rovlar yuborish va ma'lumotlarni boshqarish uchun","Veb-sahifalarni yaratish va dizayn qilish uchun","Animatsiyalarni boshqarish va vizual effektlarni qo'shish uchun","Matnni formatlash va shriftlarni o'zgartirish uchun"],answer:0,category:"Ma'lumotlar bazasi"},
+
+  // ─── BIG DATA VA DATA ANALYTICS ───
+  {q:"Big Data tushunchasi nimani anglatadi?",options:["Hajmi, tezligi, xilma-xilligi va ishonchliligi jihatidan an'anaviy vositalar bilan qayta ishlanmaydigan katta hajmdagi ma'lumotlar to'plami","Oddiy Excel jadvalida saqlanadigan va tez tahlil qilinadigan ma'lumotlar","Faqat strukturali ma'lumotlar bazasidagi yozuvlar va hisobotlar","Kichik kompaniyalar uchun mo'ljallangan va oddiy serverlarda saqlanadigan ma'lumotlar"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Big Data'ning asosiy xususiyatlari qaysi tushunchalar bilan ifodalanadi?",options:["Volume, Velocity, Variety va Veracity (4V modeli)","Tezlik, narx va sifat ko'rsatkichlari","Hajm, rang va shakl jihatlari","Foydalanuvchilar soni, serverlar soni va xotira hajmi"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Big Data bilan ishlashda qaysi texnologiya keng qo'llaniladi?",options:["Hadoop va Apache Spark kabi tarqatilgan hisoblash platformalari","Oddiy Microsoft Excel va Access dasturlari","Matn muharrirlari va oddiy ofis vositalari","PowerPoint va grafik dizayn dasturlari"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Big Data asosan qaysi manbalardan olinadi?",options:["Ijtimoiy tarmoqlar, sensorlar, tranzaksiyalar va veb-loglar","Faqat qog'oz hujjatlar va arxiv materiallari","Bitta markaziy ma'lumotlar bazasidan","Kadrlar bo'limi hisobotlari va ichki hujjatlardan"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Big Data tahlilining asosiy maqsadi nimadan iborat?",options:["Yashirin naqshlarni topish, prognoz qilish va qaror qabul qilishni yaxshilash","Ma'lumotlarni oddiy saqlash va arxivlash","Hisobotlarni chop etish va taqdimot tayyorlash","Kadrlar sonini kamaytirish va jarayonlarni soddalashtirish"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Data Analytics nima?",options:["Ma'lumotlardan ma'no chiqarish, trendlarni aniqlash va qarorlarni qo'llab-quvvatlash jarayoni","Oddiy hisobotlarni tayyorlash va chop etish","Ma'lumotlarni saqlash va zaxiralash","Grafik va diagrammalarni chizish"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Iqtisodiy tahlilda Data Analytics nimaga yordam beradi?",options:["Trendlarni bashorat qilish, xarajatlarni optimallashtirish va raqobat ustunligini yaratish","Faqat moliyaviy hisobotlarni chop etish","Kadrlar sonini kamaytirish","Qog'oz hujjatlar aylanishini soddalashtirish"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Qaysi vosita Data Analytics uchun keng qo'llaniladi?",options:["Python (pandas, NumPy), R va kuchli vizualizatsiya vositalari","Oddiy Microsoft Word va matn muharrirlari","PowerPoint va slayd tayyorlash dasturlari","Oddiy kalkulyator va Excelning asosiy funksiyalari"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Data Analytics yordamida asosan nima aniqlanadi?",options:["Naqshlar, korrelyatsiyalar va kelajakdagi tendensiyalar","Faqat joriy moliyaviy holat","Kadrlar soni va ish haqi","Ofis jihozlarining narxi"],answer:0,category:"Big Data va Data Analytics"},
+  {q:"Data Analytics texnologiyalarining iqtisodiyotdagi asosiy afzalligi nimada?",options:["Tezroq va aniqroq qaror qabul qilish, xarajatlarni kamaytirish va yangi imkoniyatlarni ochish","Xarajatlarning keskin oshishi","Jarayonlarni murakkablashtirish","Qog'oz hujjatlar aylanishini kuchaytirish"],answer:0,category:"Big Data va Data Analytics"},
+
+  // ─── AXBOROT TIZIMLARI ───
+  {q:"Axborot tizimlarining tashkilotdagi asosiy vazifasi nimadan iborat?",options:["Ma'lumotlarni yig'ish, qayta ishlash va boshqaruvni qo'llab-quvvatlash","Faqat texnik uskunalarni sotib olish","Qog'oz hujjatlar aylanishini boshqarish","Kadrlar sonini kamaytirish"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimlari tashkilot faoliyatiga qanday ta'sir ko'rsatadi?",options:["Samaradorlikni oshiradi, jarayonlarni avtomatlashtiradi va raqobatbardoshlikni yaxshilaydi","Har doim xarajatlarni oshiradi","Ish jarayonlarini sekinlashtiradi","Hech qanday ta'sir qilmaydi"],answer:0,category:"Axborot tizimlari"},
+  {q:"Qaysi jarayonda axborot tizimlari muhim ahamiyatga ega?",options:["Qaror qabul qilish, resurslarni boshqarish va mijozlar bilan munosabatlarda","Faqat ofis jihozlarini sotib olishda","Qog'oz hujjatlar chop etishda","Kadrlar bo'limi hisobotlarida"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimlari yordamida tashkilot nimaga erishadi?",options:["Operatsion samaradorlik, strategik ustunlik va innovatsiyalarni","Faqat xarajatlarning kamayishiga","Qog'oz hujjatlar aylanishining kuchayishiga","Kadrlar sonining keskin oshishiga"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimlari qaysi boshqaruv darajalarini qamrab oladi?",options:["Operatsion, taktik va strategik darajalarni","Faqat yuqori rahbariyat darajasini","Faqat past darajadagi xodimlarni","Hech qanday darajani"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimining eng muhim tarkibiy qismi qaysi?",options:["Ma'lumotlar va ularni qayta ishlash jarayoni","Faqat apparat uskunalari","Ofis mebellari","Printer va skanerlar"],answer:0,category:"Axborot tizimlari"},
+  {q:"Dasturiy ta'minot axborot tizimida qanday rol o'ynaydi?",options:["Ma'lumotlarni qayta ishlash, avtomatlashtirish va foydalanuvchi interfeysini ta'minlaydi","Faqat elektr energiyasini tejaydi","Qog'oz sarfini kamaytiradi","Tizimni sekinlashtiradi"],answer:0,category:"Axborot tizimlari"},
+  {q:"Texnik ta'minot deganda nima tushuniladi?",options:["Kompyuterlar, serverlar, tarmoq uskunalari va saqlash tizimlari","Ofis mebellari va stullar","Qog'oz va printer kartridjlari","Moliyaviy hisobot blankalari"],answer:0,category:"Axborot tizimlari"},
+  {q:"Kadrlar (inson resurslari) axborot tizimida nima uchun zarur?",options:["Tizimni loyihalash, boshqarish, qo'llab-quvvatlash va rivojlantirish uchun","Faqat elektr energiyasini yoqish uchun","Qog'oz hujjatlarni chop etish uchun","Tizimni o'chirish uchun"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimining tashkiliy ta'minoti nimani anglatadi?",options:["Tashkilot strukturasini, jarayonlarni va foydalanuvchi rolini belgilash","Faqat texnik uskunalarni sotib olish","Qog'oz hujjatlar aylanishini","Kadrlar sonini kamaytirishni"],answer:0,category:"Axborot tizimlari"},
+  {q:"Boshqaruv darajasiga ko'ra axborot tizimlari qanday tasniflanadi?",options:["Operatsion, boshqaruv va qaror qabul qilishni qo'llab-quvvatlovchi tizimlar","Faqat operatsion va moliyaviy","Faqat strategik va marketing","Hech qanday tasnifga ega emas"],answer:0,category:"Axborot tizimlari"},
+  {q:"Operatsion axborot tizimlariga qaysi tizim misol bo'la oladi?",options:["Transaksion qayta ishlash tizimlari (TPS)","Strategik rejalashtirish tizimlari","Marketing tahlil tizimlari","Kadrlar boshqaruvi tizimlari"],answer:0,category:"Axborot tizimlari"},
+  {q:"Boshqaruv axborot tizimi asosan nima uchun ishlatiladi?",options:["Kundalik operatsiyalarni monitoring qilish va taktik qarorlar qabul qilish uchun","Faqat strategik rejalarni yaratish uchun","Qog'oz hisobotlarni chop etish uchun","Kadrlar sonini kamaytirish uchun"],answer:0,category:"Axborot tizimlari"},
+  {q:"Qaror qabul qilishni qo'llab-quvvatlovchi tizim qaysi?",options:["DSS (Decision Support System)","Oddiy Excel jadvali","PowerPoint taqdimoti","Matn muharriri"],answer:0,category:"Axborot tizimlari"},
+  {q:"Ekspert tizimlarining asosiy vazifasi nimadan iborat?",options:["Mutaxassis bilimlarini saqlash va murakkab masalalarni yechishda yordam berish","Oddiy hisob-kitoblarni bajarish","Matn yozish","Video montaj qilish"],answer:0,category:"Axborot tizimlari"},
+  {q:"Bank tizimida axborot tizimlari asosan nima uchun qo'llaniladi?",options:["Tranzaksiyalarni tez va xavfsiz qayta ishlash, mijozlarga xizmat ko'rsatish","Faqat qog'oz cheklar chop etish uchun","Ofis jihozlarini boshqarish uchun","Reklama kampaniyalarini o'tkazish uchun"],answer:0,category:"Axborot tizimlari"},
+  {q:"Savdo sohasida axborot tizimlari qanday vazifani bajaradi?",options:["Inventarizatsiya, sotuvlar va mijozlar munosabatlarini boshqarish","Faqat narxlarni belgilash","Qog'oz fakturalarni chop etish","Omborlarni qurish"],answer:0,category:"Axborot tizimlari"},
+  {q:"Sanoatda axborot tizimlari nimani ta'minlaydi?",options:["Ishlab chiqarish jarayonlarini avtomatlashtirish va monitoring qilish","Faqat moliyaviy hisobotlarni","Marketingni","Kadrlar bo'limini"],answer:0,category:"Axborot tizimlari"},
+  {q:"Ta'lim sohasida axborot tizimlari qaysi maqsadda ishlatiladi?",options:["O'quv jarayonini boshqarish, baholash va masofaviy ta'limni ta'minlash","Faqat qog'oz jurnallarni saqlash uchun","Ofis jihozlarini sotib olish uchun","Reklama uchun"],answer:0,category:"Axborot tizimlari"},
+  {q:"Davlat boshqaruvida axborot tizimlarining asosiy roli nimadan iborat?",options:["Davlat xizmatlarini avtomatlashtirish, shaffoflik va fuqarolarga qulaylik yaratish","Faqat xarajatlarning oshishida","Qog'oz hujjatlar aylanishini kuchaytirishda","Kadrlar sonini kamaytirishda"],answer:0,category:"Axborot tizimlari"},
+
+  // ─── BULUTLI TEXNOLOGIYALAR ───
+  {q:"Bulutli texnologiya deganda nima tushuniladi?",options:["Internet orqali masofadan hisoblash resurslari va xizmatlardan foydalanish","Lokal serverlarda saqlash va boshqarish","Qog'oz arxiv va hujjatlar","Oddiy kompyuterlar"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Qaysi xizmat modeli bulutli texnologiyalarga kiradi?",options:["IaaS, PaaS va SaaS","Faqat oddiy ofis dasturlari","Qog'oz hujjatlar","Printer va skanerlar"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"SaaS modeli nimani anglatadi?",options:["Dasturiy ta'minotni bulut orqali ijaraga berish","Apparatni ijaraga berish","Platformani ijaraga berish","Ma'lumotlarni saqlash"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Qaysi biri bulutli joylashtirish turi hisoblanadi?",options:["Public, Private va Hybrid bulut","Faqat lokal server","Qog'oz arxiv","Oddiy kompyuter"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalarning asosiy afzalligi nimada?",options:["Moslashuvchanlik, xarajatlarni kamaytirish va tez masshtablash","Har doim xarajatlarni oshirish","Tizimni murakkablashtirish","Qog'oz sarfini ko'paytirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalarni joriy etishning asosiy tamoyili qaysi?",options:["Xavfsizlik, moslashuvchanlik va biznes ehtiyojlariga moslik","Faqat narxni pasaytirish","Eski uskunalarni saqlash","Tizimni sekinlashtirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalar biznes jarayonlariga qanday ta'sir ko'rsatadi?",options:["Jarayonlarni tezlashtiradi, xarajatlarni optimallashtiradi va innovatsiyalarni rag'batlantiradi","Har doim sekinlashtiradi","Qog'oz hujjatlar aylanishini kuchaytiradi","Kadrlar sonini keskin oshiradi"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Qaysi sohada bulutli texnologiyalar keng qo'llaniladi?",options:["Moliya, savdo, ta'lim va sog'liqni saqlashda","Faqat qishloq xo'jaligida","Faqat og'ir sanoatda","Faqat ofis ishlarida"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli xizmatlardan foydalanish nimani kamaytiradi?",options:["O'z serverlarini sotib olish va texnik xizmat xarajatlarini","Internet tezligini","Ma'lumotlar hajmini","Kadrlar sonini"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalarni joriy etishda muhim omil qaysi?",options:["Xavfsizlik, ishonchlilik va ma'lumotlar maxfiyligi","Faqat narx","Rang va dizayn","Hajm"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalarda axborot xavfsizligining asosiy maqsadi nimadan iborat?",options:["Ma'lumotlarning maxfiyligi, yaxlitligi va mavjudligini ta'minlash","Ma'lumotlarni ochiq qoldirish","Narxlarni pasaytirish","Tizimni zaiflashtirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Qaysi usul ma'lumotlarni himoyalashda keng qo'llaniladi?",options:["Shifrlash, autentifikatsiya va firewall","Oddiy parol","Qog'oz hujjatlar","Tizimni o'chirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli muhitda autentifikatsiya nimani anglatadi?",options:["Foydalanuvchining shaxsini tasdiqlash","Ma'lumotlarni ochiq qoldirish","Narxlarni pasaytirish","Tizimni sekinlashtirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Zaxiralashning asosiy vazifasi qaysi?",options:["Ma'lumotlarning yo'qolishini oldini olish va tiklashni ta'minlash","Ma'lumotlarni ochiq qoldirish","Xarajatlarni oshirish","Tizimni murakkablashtirish"],answer:0,category:"Bulutli texnologiyalar"},
+  {q:"Bulutli texnologiyalarda ruxsatlarni boshqarish nimani ta'minlaydi?",options:["Foydalanuvchilarning rol va huquqlarini cheklash","Barcha ma'lumotlarni ochiq qilish","Narxlarni pasaytirish","Tizimni sekinlashtirish"],answer:0,category:"Bulutli texnologiyalar"},
+
+  // ─── IoT VA YANGI TEXNOLOGIYALAR ───
+  {q:"IoT tushunchasi nimani anglatadi?",options:["Jismoniy qurilmalar internet orqali bir-biriga va bulutga ulanib ma'lumot almashinuvini ta'minlaydi","Oddiy kompyuter tarmoqlari","Faqat mobil telefonlar","Qog'oz hujjatlar aylanishi"],answer:0,category:"IoT va yangi texnologiyalar"},
+  {q:"IoT iqtisodiyotda asosan nima uchun qo'llaniladi?",options:["Real vaqt monitoring, avtomatlashtirish va samaradorlikni oshirish uchun","Qog'oz hujjatlar aylanishini kuchaytirish uchun","Kadrlar sonini kamaytirish uchun","Ofis jihozlarini sotib olish uchun"],answer:0,category:"IoT va yangi texnologiyalar"},
+  {q:"Qaysi sohada IoT texnologiyalari keng qo'llaniladi?",options:["Sanoat, qishloq xo'jaligi, sog'liqni saqlash va shahar infratuzilmasida","Faqat ofis ishlarida","Faqat moliyada","Faqat ta'limda"],answer:0,category:"IoT va yangi texnologiyalar"},
+  {q:"IoT qurilmalari qanday ma'lumotlarni yig'adi?",options:["Sensorlar orqali real vaqt ma'lumotlarini (harorat, harakat, holat)","Faqat qog'oz hujjatlardagi ma'lumotlarni","Oddiy matn fayllarini","Video montaj materiallarini"],answer:0,category:"IoT va yangi texnologiyalar"},
+  {q:"IoT texnologiyalarining iqtisodiyotdagi asosiy afzalligi nimada?",options:["Real vaqt monitoring, xarajatlarni kamaytirish va jarayonlarni optimallashtirish","Har doim xarajatlarni oshirish","Tizimni murakkablashtirish","Qog'oz sarfini ko'paytirish"],answer:0,category:"IoT va yangi texnologiyalar"},
+
+  // ─── AXBOROT XAVFSIZLIGI ───
+  {q:"Axborot xavfsizligi nimani anglatadi?",options:["Ma'lumotlarning maxfiyligi, yaxlitligi va mavjudligini (CIA tamoyillari) ta'minlash","Faqat virus va zararli dasturlardan himoya qilish","Internet tezligini oshirish va aloqani yaxshilash","Qog'oz hujjatlar va arxivlarni saqlash"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Axborotni muhofaza qilishning asosiy maqsadi qaysi?",options:["Maxfiylik, yaxlitlik va mavjudlik tamoyillarini bir vaqtda ta'minlash","Faqat narx va xarajatlarni kamaytirish","Tizimni soddalashtirish va tezlashtirish","Kadrlar sonini kamaytirish"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Axborot xavfsizligiga tahdidlar nechta asosiy turga bo'linadi?",options:["Tasodifiy va maqsadli tahdidlar","Faqat texnik va moliyaviy tahdidlar","Faqat ichki va tashqi tahdidlar","Faqat virus va spam"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Tasodifiy tahdidlar bu –",options:["Tabiiy ofatlar, texnik nosozliklar va inson xatolari natijasida yuzaga keladigan tahdidlar","Faqat xakerlar tomonidan uyushtirilgan hujumlar","Faqat moliyaviy foyda olish maqsadidagi harakatlar","Faqat marketing va reklama bilan bog'liq tahdidlar"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Maqsadli tahdidlar nimaga bog'liq?",options:["Muayyan maqsad (pul, ma'lumot o'g'irlash, zarar yetkazish) bilan uyushtirilgan hujumlar","Tabiiy ofatlar va texnik nosozliklar","Oddiy foydalanuvchi xatolari","Tizimning o'z-o'zidan ishdan chiqishi"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Internet tarmog'ida eng ko'p uchraydigan hujumlardan biri qaysi?",options:["Phishing, DDoS va malware hujumlari","Faqat oddiy parol o'g'irlash","Qog'oz hujjatlar yo'qotilishi","Ofis jihozlarining buzilishi"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"FTP va TELNET protokollarining kamchiligi nimada?",options:["Ma'lumotlarni ochiq holda uzatishi va shifrlanmaganligi","Tezlikning juda yuqoriligi","Faqat lokal tarmoqda ishlay olishi","Qimmat va murakkab bo'lishi"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Axborotni shifrlash nimani anglatadi?",options:["Ma'lumotlarni maxsus algoritmlar yordamida o'qilmaydigan shaklga aylantirish","Ma'lumotlarni ochiq holda saqlash","Parolni o'zgartirish va yangilash","Tizimni butunlay o'chirish"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Kriptografiya nima?",options:["Ma'lumotlarni himoyalash uchun matematik algoritmlar va kalitlardan foydalanish fanidir","Oddiy parol yaratish usuli","Qog'oz hujjatlarni raqamlashtirish","Tizim tezligini oshirish"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Simmetrik shifrlashda nechta kalit ishlatiladi?",options:["Bitta umumiy kalit (sender va receiver bir xil kalitdan foydalanadi)","Ikki xil kalit (ochiq va yopiq)","Uchta kalit","Kalit umuman ishlatilmaydi"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Asimmetrik shifrlashda nechta kalit mavjud?",options:["Ikki kalit – ochiq (public) va yopiq (private) kalit","Bitta umumiy kalit","Uchta kalit","Kalitlar ishlatilmaydi"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Qaysi biri ochiq kalit hisoblanadi?",options:["Barchaga ochiq bo'lib, shifrlash uchun ishlatiladigan kalit","Faqat egasiga ma'lum bo'lgan yopiq kalit","Tizim administratoriga tegishli kalit","Oddiy foydalanuvchi paroli"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Xakerlarning 'oq shlyapali' turi qanday?",options:["Tizim zaifliklarini topib, egasiga xabar beruvchi va yordam beruvchi etik xakerlar","Tizimga zarar yetkazuvchi va ma'lumot o'g'iradigan xakerlar","Faqat pul uchun hujum qiluvchi xakerlar","Oddiy foydalanuvchilar"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"'Qora shlyapali' xakerlar kimlar?",options:["Tizimga zarar yetkazish, ma'lumot o'g'irlash yoki shaxsiy manfaat uchun harakat qiluvchilar","Tizim zaifliklarini topib yordam beruvchilar","Rasmiy xavfsizlik mutaxassislari","Oddiy foydalanuvchilar"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Spam bu –",options:["Keraksiz va ko'pincha zararli maqsadda yuboriladigan ommaviy xabarlar","Foydali reklama xabarlari","Oddiy elektron pochta","Rasmiy davlat xabarlari"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Kompyuter virusi nima?",options:["O'zini ko'paytiruvchi va boshqa fayllarga tarqaluvchi zararli dastur","Oddiy ofis dasturi","Antivirus dasturi","Tizim tezligini oshiruvchi dastur"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Antivirusning asosiy vazifasi nima?",options:["Zararli dasturlarni aniqlash, bloklash va olib tashlash","Tizim tezligini oshirish","Ma'lumotlarni ochiq qoldirish","Qog'oz hujjatlarni chop etish"],answer:0,category:"Axborot xavfsizligi"},
+  {q:"Axborot xavfsizligini ta'minlash chorasiga qaysi kiradi?",options:["Shifrlash, firewall, ikki faktorli autentifikatsiya va xavfsizlik siyosati","Faqat oddiy parol qo'yish","Qog'oz hujjatlarni saqlash","Tizimni o'chirib qo'yish"],answer:0,category:"Axborot xavfsizligi"},
+
+  // ─── E-BIZNES VA ELEKTRON HUKUMAT ───
+  {q:"Elektron biznes nima?",options:["Internet va raqamli texnologiyalar yordamida biznes jarayonlarini amalga oshirish","Faqat oddiy do'kon savdosi","Qog'oz shartnomalar bilan ishlaydigan biznes","Ofis jihozlarini sotib olish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron biznesda asosiy biznes jarayonlariga qaysilar kiradi?",options:["Elektron tijorat, elektron hujjat aylanishi, onlayn to'lovlar va mijozlar bilan munosabatlar","Faqat qog'oz hujjatlar aylanishi","Oddiy ofis ishlarini","Reklama va marketingni"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron tijorat nima?",options:["Internet orqali tovar va xizmatlarni sotish va sotib olish jarayoni","Oddiy do'konlarda savdo qilish","Qog'oz shartnomalar tuzish","Bank cheklarini chop etish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron tijoratda to'lov qanday amalga oshiriladi?",options:["Elektron to'lov tizimlari, kartalar va onlayn banking orqali","Faqat naqd pul bilan","Qog'oz cheklar bilan","Bank filiallarida"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"B2B modeli nimani anglatadi?",options:["Bizneslar o'rtasidagi elektron tijorat (business-to-business)","Biznes va fuqarolar o'rtasidagi savdo","Fuqarolar o'rtasidagi savdo","Davlat va biznes o'rtasidagi savdo"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"B2C modeli qaysi munosabatni bildiradi?",options:["Biznes va individual mijozlar (fuqarolar) o'rtasidagi savdo","Bizneslar o'rtasidagi savdo","Davlat va biznes o'rtasidagi munosabat","Fuqarolar o'rtasidagi savdo"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"B2G modeli nimani anglatadi?",options:["Biznes va davlat idoralari o'rtasidagi elektron tijorat","Biznes va fuqarolar o'rtasidagi savdo","Fuqarolar o'rtasidagi savdo","Davlat ichidagi ichki savdo"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron tijoratning asosiy afzalligi qaysi?",options:["24/7 mavjudlik, global bozor va xarajatlarning kamayishi","Faqat narxni pasaytirish","Qog'oz hujjatlar aylanishini kuchaytirish","Kadrlar sonini kamaytirish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Internet-banking nima?",options:["Internet orqali bank operatsiyalarini masofadan amalga oshirish","Oddiy bank filiallariga borish","Qog'oz cheklar bilan ishlash","Naqd pul operatsiyalari"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Mobil banking nimada amalga oshiriladi?",options:["Smartfon va mobil ilovalar orqali","Faqat kompyuterda","Qog'oz blankalarda","Bank kassalarida"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Internet-trading nima?",options:["Internet orqali qimmatli qog'ozlar va valyuta savdosi","Oddiy do'kon savdosi","Qog'oz shartnomalar bilan savdo","Ofis jihozlarini sotib olish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Internet-sug'urta nima?",options:["Internet orqali sug'urta polislari sotib olish va boshqarish","Oddiy sug'urta kompaniyasiga borish","Qog'oz polislarni chop etish","Naqd pul bilan sug'urta qilish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Mobil tijorat (M-tijorat) nima?",options:["Mobil qurilmalar orqali tijorat operatsiyalarini amalga oshirish","Faqat kompyuterda savdo qilish","Qog'oz hujjatlar bilan savdo","Oddiy do'kon savdosi"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron hukumat nima?",options:["Davlat xizmatlarini elektron shaklda fuqarolar va bizneslarga yetkazish","Oddiy qog'oz hujjatlar aylanishi","Faqat davlat idoralari ichidagi ish","Reklama va marketing"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"'Elektron hukumat to'g'risida'gi Qonun qachon qabul qilingan?",options:["2016-yilda (O'zbekiston Respublikasida)","2000-yilda","2020-yilda","1995-yilda"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron hukumatning asosiy maqsadi nima?",options:["Davlat xizmatlarini shaffof, qulay va samarali qilish","Xarajatlarning oshishi","Qog'oz hujjatlar aylanishini kuchaytirish","Kadrlar sonini kamaytirish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron hukumat tizimi nechta rejimda ishlaydi?",options:["G2C, G2B, G2G va ichki rejimlarda","Faqat bitta rejimda","Ikki rejimda","To'rt rejimdan ortiq"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"G2C nimani anglatadi?",options:["Davlat va fuqarolar o'rtasidagi elektron xizmatlar (Government-to-Citizen)","Biznes va fuqarolar o'rtasidagi savdo","Bizneslar o'rtasidagi savdo","Davlat va biznes o'rtasidagi munosabat"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"G2B xizmatlariga qaysi misol to'g'ri?",options:["Davlat tomonidan bizneslarga beriladigan litsenziya va ruxsatnomalar","Fuqarolarga beriladigan pensiya","Oddiy savdo operatsiyalari","Reklama xizmatlari"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"G2G nimani bildiradi?",options:["Davlat idoralari o'rtasidagi elektron ma'lumot almashinuvi (Government-to-Government)","Fuqarolar o'rtasidagi savdo","Biznes va fuqarolar o'rtasidagi munosabat","Oddiy ofis ishlarini"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Yagona interaktiv davlat xizmatlari portali qaysi?",options:["my.gov.uz yoki shunga o'xshash yagona portal","Oddiy bank sayti","Savdo platformasi","Reklama sayti"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"ID.UZ tizimi nima uchun kerak?",options:["Fuqarolarning elektron identifikatsiyasi va raqamli imzosi uchun","Oddiy parol yaratish uchun","Qog'oz hujjatlarni saqlash uchun","Reklama uchun"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Ochiq ma'lumotlar (Open Data) nimani anglatadi?",options:["Erkin foydalanish va qayta ishlashga ruxsat etilgan ma'lumotlar","Maxfiy saqlanishi va cheklangan foydalanish talab qilinadigan ma'lumotlar","Davlat ichidagi ichki hisobotlar va yopiq arxivlar","Tijorat maqsadlarida sotiladigan maxsus ma'lumotlar bazalari"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron hukumatning asosiy prinsiplari qaysi?",options:["Shaffoflik, ochiqlik, samaradorlik va fuqarolar markazida bo'lish","Xarajatlarni minimallashtirish va byurokratiyani kuchaytirish","Qog'oz hujjatlar bilan ishlash tartibini saqlab qolish","Ichki idoralar o'rtasidagi yashirin aloqalarni rivojlantirish"],answer:0,category:"E-biznes va elektron hukumat"},
+  {q:"Elektron hukumatda 'Yagona oyna' tamoyili nimani bildiradi?",options:["Fuqaroning barcha xizmatlarni bir joydan olish imkoniyatini yaratish","Har bir xizmat uchun alohida portal va alohida ro'yxatdan o'tish talab qilish","Davlat idoralari ichida ma'lumot almashinuvini cheklash","Fuqarolarni bir necha marta identifikatsiya qilishni majburiy qilish"],answer:0,category:"E-biznes va elektron hukumat"},
+
+  // ─── SUN'IY INTELLEKT VA BLOKCHEYN ───
+  {q:"Sun'iy intellekt (SI) nima?",options:["Inson intellektini taqlid qiluvchi tizimlar, algoritmlar va texnologiyalar majmuasi","Oddiy hisob-kitob dasturlari va kalkulyatorlar","Matn muharrirlari va ofis dasturlari","Video montaj va grafik dizayn vositalari"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Intellekt deganda nima tushuniladi?",options:["Muammolarni hal qilish, o'rganish va yangi bilimlarni qo'llash qobiliyati","Faqat tez hisob-kitob qilish","Matn yozish va formatlash","Rasmlar chizish va dizayn qilish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Mashinani o'rganish (Machine Learning) nima?",options:["Ma'lumotlardan o'rganib, tajribaga asoslangan holda bashorat qilish va qaror qabul qilish qobiliyatini rivojlantirish","Oddiy qoidalarga asoslangan statik dasturlar","Inson tomonidan har doim qo'lda boshqariladigan tizim","Statik hisob-kitoblar va oddiy formulalar"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Mashinani o'rganishda nechta asosiy yondashuv mavjud?",options:["Nazoratli (supervised), nazoratsiz (unsupervised) va mustahkamlanish (reinforcement) o'rganish","Faqat bitta yondashuv – oddiy hisob-kitob","Ikki yondashuv – tez va sekin","Uch yondashuv – matn, rasm va video"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Chuqur o'rganish (Deep Learning) nimaga asoslanadi?",options:["Ko'p qatlamli sun'iy neyron tarmoqlariga va katta hajmdagi ma'lumotlarga","Bitta qatlamli oddiy algoritmlarga","Excel formulalari va oddiy jadvalga","Qog'oz hisob-kitoblar va arxivlarga"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Tabiiy tilni qayta ishlash (NLP) nimani bajaradi?",options:["Kompyuterlarga inson tilini tushunish, tahlil qilish va javob berish imkonini beradi","Faqat matnni formatlash va chop etish","Rasmlar va diagrammalarni chizish","Video montaj qilish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Virtual reallik (VR) nima?",options:["Foydalanuvchini butunlay sun'iy muhitga joylashtiruvchi texnologiya","Oddiy ekran va monitor","Matn va hujjatlar bilan ishlash","Oddiy ofis dasturlari"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Kengaytirilgan haqiqat (AR) nima?",options:["Real dunyoga sun'iy elementlarni qo'shib ko'rsatuvchi texnologiya","Butunlay sun'iy muhit yaratish","Oddiy matn va jadval bilan ishlash","Video montaj qilish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Sun'iy intellektdan foydalanishning asosiy foydasi nima?",options:["Murakkab vazifalarni avtomatlashtirish, prognozlash aniqligini oshirish va samaradorlikni keskin yaxshilash","Har doim xarajatlarni oshirish","Tizimni murakkablashtirish","Qog'oz hujjatlar aylanishini kuchaytirish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheyn nima?",options:["Markazlashtirilmagan, o'zgarmas va tarqatilgan yozuvlar zanjiri","Markaziy bank tomonidan boshqariladigan oddiy baza","Oddiy ma'lumotlar bazasi","Qog'oz daftar va arxiv"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheyn qanday yozuvlardan tashkil topadi?",options:["Bir-biriga bog'langan va kriptografik himoyalangan bloklardan","Oddiy Excel jadval yozuvlaridan","Qog'oz hujjatlar va blankalardan","Matn fayllari va rasmlardan"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Har bir blokda nima mavjud bo'ladi?",options:["Oldingi blokning hash'i, tranzaksiyalar va vaqt tamg'asi","Faqat oddiy matn va raqamlar","Qog'oz hujjatlar nusxasi","Ofis dasturlari fayllari"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheynning asosiy xususiyatlaridan biri qaysi?",options:["O'zgarmaslik (immutability) va markazlashtirilmaganlik","Tez o'zgartirish va markaziy boshqaruv","Oddiy saqlash va arxivlash","Qog'oz hujjatlar bilan ishlash"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheyn qaysi turdagi tizim hisoblanadi?",options:["Tarqatilgan ledger (distributed ledger) tizimi","Markazlashgan oddiy baza","Lokal kompyuter fayli","Qog'oz arxiv"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Satoshi Nakamoto kim?",options:["Bitcoin va birinchi blokcheyn protokolini yaratgan noma'lum shaxs yoki guruh","Birinchi Bitcoinni sotib olgan shaxs","Birinchi blokcheynni sotgan kompaniya rahbari","Blokcheyn texnologiyasini ommaga taqdim etgan rasmiy shaxs"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Kriptovalyuta birlik nomi nima?",options:["Bitcoin (BTC), Ethereum (ETH) va boshqa token/coinlar","An'anaviy valyutalar – dollar va yevro","Raqamli sertifikatlar va litsenziyalar","Bank hisob raqamlari va tranzaksiya kodlari"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheynda ma'lumotlar qayerda saqlanadi?",options:["Tarmoqdagi barcha tugunlarda (nodes) tarqatilgan holda","Bitta markaziy serverda","Foydalanuvchi shaxsiy kompyuterida","Qog'oz hujjatlarda arxivlanadi"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheyn tugunlari (node) nima?",options:["Tarmoqdagi ishtirokchilar bo'lib, blokcheyn nusxasini saqlaydi va tranzaksiyalarni tekshiradi","Oddiy foydalanuvchilar va mijozlar","Server administratorlari va texnik xodimlar","Kriptovalyuta sotib oluvchilar va savdogarlar"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Konsensus mexanizmi nima?",options:["Tarmoqdagi ishtirokchilarning tranzaksiyalarni qabul qilish va bloklarni tasdiqlash usuli","Bitta markaziy organ tomonidan qaror qabul qilish tartibi","Tezlikni oshirish va optimallashtirish usuli","Xarajatlar va resurslarni kamaytirish mexanizmi"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Proof-of-Work (PoW) nimaga xizmat qiladi?",options:["Bloklar yaratishda hisoblash resurslari orqali ishtirokchilarning halol ekanligini ta'minlash","Tranzaksiyalarni tezlashtirish va soddalashtirish","Energiya sarfini kamaytirish va ekologik jihatni yaxshilash","Oddiy hisob-kitoblarni bajarish va hisobot tayyorlash"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Smart kontrakt nima?",options:["Shartlar bajarilganda avtomatik ravishda ishga tushadigan dasturlashlangan shartnoma","Qog'oz shartnomalarining raqamli nusxasi","Oddiy to'lov shartnomasi va kelishuv hujjati","Advokatlar tomonidan tuziladigan huquqiy hujjat"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Smart kontraktning asosiy afzalligi nimada?",options:["Oraliq tomonlarsiz avtomatik ijro, shaffoflik va ishonchlilik","Har doim qo'shimcha huquqiy maslahat va tasdiqlash talab qilish","Qimmat va murakkab jarayonlarni yaratish","Markaziy organ tomonidan doimiy nazorat ostida bo'lish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+  {q:"Blokcheyn texnologiyasining asosiy afzalligi qaysi?",options:["Markaziy boshqaruvga ehtiyojni kamaytirish, o'zgarmas yozuv va ishonchni ta'minlash","Yuqori tezlik va past xarajatlar bilan cheklanadi","Oddiy ma'lumotlar bazasini almashtirishdan iborat","Kriptovalyuta savdosini osonlashtirish va tezlashtirish"],answer:0,category:"Sun'iy intellekt va blokcheyn"},
+
+  // ─── AXBOROT TIZIMI TARKIBI (umumiy) ───
+  {q:"Axborot tizimi deganda nima tushuniladi?",options:["Ma'lumotlarni yig'ish, saqlash, qayta ishlash va tarqatish uchun integratsiyalashgan komponentlar majmuasi","Faqat kompyuter va printer","Qog'oz hujjatlar va arxiv","Oddiy ofis jihozlari"],answer:0,category:"Axborot tizimlari"},
+  {q:"Axborot tizimining asosiy komponentlari qaysilar?",options:["Apparat, dasturiy ta'minot, ma'lumotlar, inson resurslari va texnologik jarayonlar","Faqat apparat va printer","Qog'oz va blankalar","Ofis mebellari"],answer:0,category:"Axborot tizimlari"},
+  {q:"Iqtisodiy axborot tizimlarining vazifasi nimadan iborat?",options:["Iqtisodiy jarayonlarni avtomatlashtirish va qaror qabul qilishni qo'llab-quvvatlash","Faqat qog'oz hujjatlarni chop etish","Kadrlar sonini kamaytirish","Reklama qilish"],answer:0,category:"Axborot tizimlari"},
+  {q:"Transaksion axborot tizimlari (TPS) nimaga xizmat qiladi?",options:["Kundalik operatsiyalarni (tranzaksiyalarni) real vaqt rejimida qayta ishlash","Strategik rejalarni yaratish","Marketing tahlilini","Kadrlar boshqaruvini"],answer:0,category:"Axborot tizimlari"},
+  {q:"Boshqaruv axborot tizimlari (MIS) nimani ta'minlaydi?",options:["Rahbarlarga monitoring va taktik qarorlar uchun hisobotlar","Faqat oddiy hisob-kitoblarni","Video montajni","Matn yozishni"],answer:0,category:"Axborot tizimlari"},
+  {q:"Elektron tijoratni rivojlantirishda asosiy omil nima?",options:["Xavfsiz to'lov tizimlari, logistika, mijozlar ishonchi va raqamli marketing","Faqat narxni pasaytirish","Qog'oz shartnomalar","Oddiy do'kon ochish"],answer:0,category:"E-biznes va elektron hukumat"},
+];
+
+// ═══════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════
+function ls(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let profile = ls('iqp',{xp:0,level:1,streak:0,lastDate:'',totalCorrect:0,gamesPlayed:0});
+let cfg = ls('iqc',{timer:true,secs:20,sound:true,shuffle:true});
+let lb = ls('iqlb',[]);
+let reviewHistory = [];
+
+const XP_C=10, XP_L=100;
+const LVLS=['🌱 Boshlang\'ich','⚡ O\'rta','🔥 Ilg\'or','🏆 Ekspert','🌟 Ustoz'];
+function lvName(l){return LVLS[Math.min(l-1,LVLS.length-1)];}
+function xpProg(){const i=profile.xp%XP_L;return{cur:i,max:XP_L,pct:(i/XP_L)*100};}
+function addXP(n){
+  profile.xp+=n;
+  const nl=Math.floor(profile.xp/XP_L)+1;
+  if(nl>profile.level){profile.level=nl;toast('🎉 Yangi daraja: '+lvName(nl));playLevelUp();}
+  ss('iqp',profile);
+}
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(profile.lastDate===today)return;
+  const yest=new Date(Date.now()-86400000).toDateString();
+  profile.streak=profile.lastDate===yest?profile.streak+1:1;
+  profile.lastDate=today;
+  ss('iqp',profile);
+}
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let S={screen:'home',mode:'normal',cat:null,qs:[],cur:0,score:0,sel:null,ans:false,ll:{fifty:false,skip:false},elim:[],tval:0,tint:null,streak:0,t0:0,review:[]};
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function shuf(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=0|Math.random()*(i+1);[r[i],r[j]]=[r[j],r[i]];}return r;}
+function shuffQ(q){const p=q.options.map((o,i)=>({o,c:i===q.answer}));const s=shuf(p);return{...q,options:s.map(x=>x.o),answer:s.findIndex(x=>x.c)};}
+function getQs(cat){const raw=cat==='all'?allQuestions:allQuestions.filter(q=>q.category===cat);const prep=cfg.shuffle?shuf(raw):raw;return prep.map(shuffQ);}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+// ═══════════════════════════════════════════
+//  XP POP
+// ═══════════════════════════════════════════
+function xpPop(n){const el=document.createElement('div');el.className='xp-pop';el.textContent='+'+n+' XP';el.style.cssText='left:50%;top:200px;transform:translateX(-50%)';document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}
+
+// ═══════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════
+function confetti(){
+  const cv=document.getElementById('confetti-canvas'),ctx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  const COLS=['#f59e0b','#22c55e','#3b82f6','#ef4444','#8b5cf6','#ec4899'];
+  const ps=Array.from({length:100},()=>({x:Math.random()*cv.width,y:-10,r:Math.random()*7+3,c:COLS[0|Math.random()*6],vx:(Math.random()-.5)*3,vy:Math.random()*3+2,a:0,da:Math.random()*.15-.075,life:1}));
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);let alive=false;ps.forEach(p=>{if(p.life<=0)return;alive=true;p.x+=p.vx;p.y+=p.vy;p.a+=p.da;p.vy+=.08;p.life-=.007;ctx.save();ctx.globalAlpha=p.life;ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r*.4);ctx.restore();});if(alive)requestAnimationFrame(draw);else ctx.clearRect(0,0,cv.width,cv.height);}
+  draw();
+}
+
+// ═══════════════════════════════════════════
+//  SOUND
+// ═══════════════════════════════════════════
+let actx;
+function getCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
+function beep(f,d,t='sine',g=.28){if(!cfg.sound)return;try{const c=getCtx(),o=c.createOscillator(),gn=c.createGain();o.connect(gn);gn.connect(c.destination);o.frequency.value=f;o.type=t;gn.gain.setValueAtTime(g,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d);}catch{}}
+function playOK(){beep(880,.12);setTimeout(()=>beep(1100,.18),100);}
+function playErr(){beep(200,.28,'sawtooth',.18);}
+function playTick(){beep(440,.07,'square',.08);}
+function playLevelUp(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*75));}
+
+// ═══════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════
+function startTimer(){clearInterval(S.tint);S.tval=cfg.secs;renderTimerBadge();S.tint=setInterval(()=>{S.tval--;if(S.tval<=5)playTick();renderTimerBadge();if(S.tval<=0){clearInterval(S.tint);if(!S.ans)autoFail();}},1000);}
+function stopTimer(){clearInterval(S.tint);}
+function renderTimerBadge(){const el=document.getElementById('timerBadge');if(!el)return;el.textContent='⏱ '+S.tval+'s';el.className='badge timer'+(S.tval<=5?' danger':'');}
+function autoFail(){S.ans=true;S.sel=-1;S.review.push({q:S.qs[S.cur],picked:-1,correct:false});renderCard();bindCard();}
+
+// ═══════════════════════════════════════════
+//  QUIZ LOGIC
+// ═══════════════════════════════════════════
+function startQuiz(cat,mode){
+  updateStreak();
+  S={screen:'quiz',mode:mode||S.mode,cat,qs:getQs(cat),cur:0,score:0,sel:null,ans:false,ll:{fifty:false,skip:false},elim:[],tval:cfg.secs,tint:null,streak:0,t0:Date.now(),review:[]};
+  if(S.mode==='sudden')S.qs=S.qs.slice(0,10);
+  render();
+}
+
+function handleAnswer(idx){
+  if(S.ans||S.elim.includes(idx))return;
+  stopTimer();S.sel=idx;S.ans=true;
+  const q=S.qs[S.cur];const ok=idx===q.answer;
+  if(ok){S.score++;S.streak++;playOK();const xp=XP_C*(S.streak>=3?2:1);addXP(xp);profile.totalCorrect++;ss('iqp',profile);xpPop(xp);if(S.streak===3)toast('🔥 3 ketma-ket! 2x XP!');if(S.streak===5)toast('⚡ 5 streak! Ajoyib!');}
+  else{S.streak=0;playErr();if(S.mode==='sudden'){S.review.push({q,picked:idx,correct:false});S.screen='results';finishSetup();render();return;}}
+  S.review.push({q,picked:idx,correct:ok});
+  renderCard();bindCard();
+}
+
+function handleNext(){
+  if(S.cur<S.qs.length-1){S.cur++;S.sel=null;S.ans=false;S.elim=[];render();}
+  else finishQuiz();
+}
+
+function finishSetup(){profile.gamesPlayed++;ss('iqp',profile);S.timeTaken=Math.round((Date.now()-S.t0)/1000);reviewHistory=S.review;const pct=Math.round((S.score/S.qs.length)*100);if(pct>=80){confetti();playLevelUp();}const e={name:'Siz',score:S.score,total:S.qs.length,pct,cat:S.cat==='all'?'Barcha':S.cat,date:new Date().toLocaleDateString()};lb.unshift(e);if(lb.length>10)lb.pop();ss('iqlb',lb);}
+function finishQuiz(){stopTimer();finishSetup();S.screen='results';render();}
+
+function useFifty(){if(S.ll.fifty||S.ans)return;S.ll.fifty=true;const q=S.qs[S.cur];const ws=q.options.map((_,i)=>i).filter(i=>i!==q.answer);S.elim=shuf(ws).slice(0,2);toast('✂️ 50/50 – 2 ta noto\'g\'ri javob olib tashlandi!');renderCard();bindCard();}
+function useSkip(){if(S.ll.skip||S.ans)return;S.ll.skip=true;stopTimer();S.review.push({q:S.qs[S.cur],picked:-2,correct:null});toast('⏭ Savol o\'tkazildi');if(S.cur<S.qs.length-1){S.cur++;S.sel=null;S.ans=false;S.elim=[];render();}else finishQuiz();}
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function render(){
+  const app=document.getElementById('app');
+  if(S.screen==='home')app.innerHTML=renderHome();
+  else if(S.screen==='quiz')app.innerHTML=renderShell();
+  else if(S.screen==='results')app.innerHTML=renderResults();
+  else if(S.screen==='review')app.innerHTML=renderReview();
+  else if(S.screen==='leaderboard')app.innerHTML=renderLB();
+  bind();
+  if(S.screen==='quiz'&&cfg.timer&&!S.ans)startTimer();
+}
+
+// HOME
+function renderHome(){
+  const cats=[...new Set(allQuestions.map(q=>q.category))];
+  const xp=xpProg();
+  const modes=[{id:'normal',icon:'📚',l:'Oddiy',d:'Vaqtsiz, shoshilmay'},{id:'timed',icon:'⏱',l:'Timed',d:'Har savolda '+cfg.secs+'s'},{id:'sudden',icon:'💀',l:'Sudden Death',d:'Bir xato = tugaydi!'},{id:'endless',icon:'♾️',l:'Endless',d:'Barcha savollar'}];
+  return `<div class="home-wrap">
+<div class="home-title"><h1>🎓 ICT Quiz Pro</h1><p>Jami ${allQuestions.length} ta savol · ${cats.length} ta kategoriya</p></div>
+<div class="xp-panel">
+  <div class="xp-avatar">🎓</div>
+  <div class="xp-info">
+    <div class="lv">${lvName(profile.level)}</div>
+    <div class="nm">Daraja ${profile.level}</div>
+    <div class="xp-bar-wrap"><div class="xp-bar-fill" style="width:${xp.pct}%"></div></div>
+    <div class="xp-nums">${xp.cur}/${xp.max} XP · Jami ${profile.xp} XP · ${profile.totalCorrect} to'g'ri</div>
+  </div>
+  <div class="streak-badge"><div class="fire">🔥</div><div class="snum">${profile.streak}</div><div class="slabel">Kun</div></div>
+</div>
+<div class="section-box">
+  <h3>⚙️ Sozlamalar</h3>
+  <div class="setting-row"><span>⏱ Timer</span><button class="toggle ${cfg.timer?'on':''}" id="tTimer"></button></div>
+  <div class="setting-row"><span>Vaqt chegarasi</span><select class="sel" id="tSecs">${[10,15,20,30,45,60].map(v=>`<option value="${v}"${cfg.secs==v?' selected':''}>${v}s</option>`).join('')}</select></div>
+  <div class="setting-row"><span>🔊 Ovoz</span><button class="toggle ${cfg.sound?'on':''}" id="tSound"></button></div>
+  <div class="setting-row"><span>🔀 Aralashtirish</span><button class="toggle ${cfg.shuffle?'on':''}" id="tShuf"></button></div>
+</div>
+<div class="section-box">
+  <h3>🎮 O'yin rejimi</h3>
+  <div class="mode-grid">${modes.map(m=>`<div class="mode-card${S.mode===m.id?' selected':''}" data-mode="${m.id}"><div class="mc-icon">${m.icon}</div><h4>${m.l}</h4><p>${m.d}</p></div>`).join('')}</div>
+</div>
+<div class="section-box">
+  <h3>📂 Kategoriya</h3>
+  <div class="cat-grid">${cats.map(c=>`<button class="cat-btn" data-cat="${esc(c)}"><h3>${esc(c)}</h3><div class="meta">${allQuestions.filter(q=>q.category===c).length} ta savol</div></button>`).join('')}</div>
+</div>
+<div class="play-all-box">
+  <p>Yoki barcha savollarni birdan boshlang</p>
+  <button class="btn-white" data-cat="all">🚀 Barcha ${allQuestions.length} savolni boshlash</button>
+  <div class="extra-btns">
+    <button class="btn-white" id="goLB">🏆 Reyting</button>
+    <button class="btn-white" id="resetP">🔄 Tiklash</button>
+  </div>
+</div></div>`;
+}
+
+// QUIZ SHELL
+function renderShell(){
+  const q=S.qs[S.cur];const pct=(S.cur/S.qs.length)*100;
+  const catL=S.cat==='all'?'Barcha':S.cat;
+  const mL={normal:'📚',timed:'⏱',sudden:'💀',endless:'♾️'}[S.mode]||'';
+  return `<div class="quiz-wrap">
+<div class="quiz-header">
+  <button class="nav-back" id="goHome">← Chiqish</button>
+  <div class="qh-top">
+    <div><h1>🎓 ICT Quiz</h1><div class="sub">${esc(catL)} · ${mL} ${S.mode}</div></div>
+    <div class="qh-badges">
+      ${S.streak>=2?`<span class="badge streak">🔥${S.streak}</span>`:''}
+      <span class="badge">${S.cur+1}/${S.qs.length}</span>
+      ${cfg.timer?`<span class="badge timer" id="timerBadge">⏱ ${S.tval}s</span>`:''}
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+</div>
+<div class="lifelines">
+  <button class="ll-btn${S.ll.fifty?' used':''}" id="ll50" ${S.ll.fifty?'disabled':''}>✂️ 50/50</button>
+  <button class="ll-btn${S.ll.skip?' used':''}" id="llSk" ${S.ll.skip?'disabled':''}>⏭ O'tkazish</button>
+</div>
+<div id="qCard">${buildCard()}</div>
+<div class="score-bar"><span>✅ ${S.score}</span><span>🔥 ${S.streak}</span><span>📊 ${S.qs.length-S.cur-1} qoldi</span></div>
+</div>`;
+}
+
+function buildCard(){
+  const q=S.qs[S.cur];const LBL=['A','B','C','D'];
+  const opts=q.options.map((o,i)=>{
+    let c='opt-btn';
+    if(S.elim.includes(i))c+=' eliminated';
+    else if(S.ans){if(i===q.answer)c+=' correct';else if(i===S.sel)c+=' wrong';else c+=' neutral-after';}
+    return `<button class="${c}" data-idx="${i}"${(S.ans||S.elim.includes(i))?' disabled':''}><div class="opt-label">${LBL[i]}</div><span>${esc(o)}</span></button>`;
+  }).join('');
+  let fb='';
+  if(S.ans){const ok=S.sel===q.answer;const xp=XP_C*(S.streak>=3?2:1);fb=`<div class="feedback ${S.sel===-1?'wrong':(ok?'correct':'wrong')}">${S.sel===-1?'⏰ Vaqt tugadi!':(ok?'✅ To\'g\'ri!':'❌ Noto\'g\'ri')}${ok?`<span class="xp-e">+${xp} XP</span>`:''}</div>`;}
+  const nb=S.ans?`<button class="btn-next" id="nBtn">${S.cur===S.qs.length-1?'🏁 Tugatish':'Keyingi →'}</button>`:'';
+  return `<div class="card"><div class="q-num">Savol ${S.cur+1}/${S.qs.length}</div><div class="q-text">${esc(q.q)}</div><div class="options">${opts}</div>${fb}${nb}</div>`;
+}
+
+function renderCard(){const el=document.getElementById('qCard');if(el)el.innerHTML=buildCard();}
+
+// RESULTS
+function renderResults(){
+  const tot=S.qs.length;const pct=Math.round((S.score/tot)*100);
+  const wrong=tot-S.score;const timed=S.review.filter(r=>r.picked===-1).length;const skipped=S.review.filter(r=>r.picked===-2).length;
+  const mn=Math.floor((S.timeTaken||0)/60),sc=(S.timeTaken||0)%60;
+  const vd=pct===100?'🌟 Mukammal! Siz ustoz!':pct>=80?'🏆 Ajoyib natija!':pct>=60?'👍 Yaxshi!':pct>=40?'💪 Yana harakat!':'📖 Ko\'proq o\'rganing!';
+  return `<div class="results-bg"><div class="results-card">
+<h1>🎉 Tugallandi!</h1>
+<div class="big-score">${S.score}</div>
+<div class="score-sub">${tot} ta savoldan ${S.score} ta to'g'ri</div>
+<div class="pct">${pct}%</div>
+<div class="verdict">${vd}</div>
+<div class="stats-row">
+  <div class="stat-box green"><div class="sv">${S.score}</div><div class="sl">✅ To'g'ri</div></div>
+  <div class="stat-box red"><div class="sv">${wrong-timed-skipped}</div><div class="sl">❌ Xato</div></div>
+  <div class="stat-box yellow"><div class="sv">${timed}</div><div class="sl">⏰ Vaqt</div></div>
+  <div class="stat-box purple"><div class="sv">${mn}:${String(sc).padStart(2,'0')}</div><div class="sl">⏱ Vaqt</div></div>
+</div>
+<button class="btn-primary" id="rvBtn">🔍 Xatolarni ko'rish</button>
+<button class="btn-primary" id="reBtn">🔄 Qayta o'ynash</button>
+<button class="btn-secondary" id="hmBtn">🏠 Bosh sahifa</button>
+<button class="btn-secondary" id="lbBtn">🏆 Reyting</button>
+</div></div>`;
+}
+
+// REVIEW
+function renderReview(){
+  const LBL=['A','B','C','D'];
+  const items=reviewHistory.map(entry=>{
+    if(!entry.q)return'';
+    const q=entry.q;
+    const icon=entry.picked===-1?'⏰':entry.picked===-2?'⏭':entry.correct?'✅':'❌';
+    const opts=q.options.map((o,i)=>{
+      let c='ro ';let bd='';
+      if(i===q.answer){c+='rc';bd=`<span class="rbadge c">✅</span>`;}
+      else if(i===entry.picked){c+='rw';bd=`<span class="rbadge w">Siz</span>`;}
+      else c+='rn';
+      return `<div class="${c}">${LBL[i]}. ${esc(o)} ${bd}</div>`;
+    }).join('');
+    return `<div class="review-item"><div class="rq">${icon} ${esc(q.q)}</div>${opts}</div>`;
+  }).join('');
+  return `<div class="review-wrap">
+<div class="review-header">
+  <button class="nav-back" id="bkRes">← Natijaga qaytish</button>
+  <h1>🔍 Xatolar tahlili</h1>
+  <p style="color:#bfdbfe">${reviewHistory.length} ta savol ko'rib chiqildi</p>
+</div>
+${items||'<div style="color:#fff;text-align:center;padding:40px;font-size:1.2rem">🎉 Barcha savollar to\'g\'ri!</div>'}
+</div>`;
+}
+
+// LEADERBOARD
+function renderLB(){
+  const rows=lb.map((e,i)=>{
+    const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const ri=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    return `<div class="lb-row"><div class="lb-rank ${rc}">${ri}</div><div><div class="lb-name">${esc(e.name)}</div><div style="font-size:.72rem;color:#64748b">${esc(e.cat)} · ${e.date}</div></div><div class="lb-score">${e.score}/${e.total} (${e.pct}%)</div></div>`;
+  }).join('')||'<div class="lb-empty">Hali hech kim o\'ynamagan 🚀</div>';
+  return `<div class="lb-wrap">
+<div class="lb-header"><button class="nav-back" id="goHome">← Ortga</button><h1>🏆 Reyting taxtasi</h1><p style="color:#bfdbfe">So'nggi ${lb.length} ta natija</p></div>
+<div class="lb-card">${rows}</div></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  BIND
+// ═══════════════════════════════════════════
+function bind(){
+  document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{S.mode=el.dataset.mode;render();}));
+  document.querySelectorAll('[data-cat]').forEach(el=>el.addEventListener('click',()=>startQuiz(el.dataset.cat,S.mode)));
+  const tT=document.getElementById('tTimer');if(tT)tT.addEventListener('click',()=>{cfg.timer=!cfg.timer;ss('iqc',cfg);render();});
+  const tS=document.getElementById('tSound');if(tS)tS.addEventListener('click',()=>{cfg.sound=!cfg.sound;ss('iqc',cfg);render();});
+  const tSh=document.getElementById('tShuf');if(tSh)tSh.addEventListener('click',()=>{cfg.shuffle=!cfg.shuffle;ss('iqc',cfg);render();});
+  const tSc=document.getElementById('tSecs');if(tSc)tSc.addEventListener('change',()=>{cfg.secs=parseInt(tSc.value);ss('iqc',cfg);});
+  const gh=document.getElementById('goHome');if(gh)gh.addEventListener('click',()=>{stopTimer();S.screen='home';render();});
+  const gl=document.getElementById('goLB');if(gl)gl.addEventListener('click',()=>{S.screen='leaderboard';render();});
+  const rp=document.getElementById('resetP');if(rp)rp.addEventListener('click',()=>{if(confirm('Profilni tiklashni xohlaysizmi?')){profile={xp:0,level:1,streak:0,lastDate:'',totalCorrect:0,gamesPlayed:0};lb=[];ss('iqp',profile);ss('iqlb',lb);render();}});
+  const rv=document.getElementById('rvBtn');if(rv)rv.addEventListener('click',()=>{S.screen='review';render();});
+  const re=document.getElementById('reBtn');if(re)re.addEventListener('click',()=>startQuiz(S.cat,S.mode));
+  const hm=document.getElementById('hmBtn');if(hm)hm.addEventListener('click',()=>{S.screen='home';render();});
+  const lbB=document.getElementById('lbBtn');if(lbB)lbB.addEventListener('click',()=>{S.screen='leaderboard';render();});
+  const br=document.getElementById('bkRes');if(br)br.addEventListener('click',()=>{S.screen='results';render();});
+  bindCard();
+}
+
+function bindCard(){
+  document.querySelectorAll('.opt-btn:not([disabled])').forEach(btn=>btn.addEventListener('click',()=>handleAnswer(parseInt(btn.dataset.idx))));
+  const nb=document.getElementById('nBtn');if(nb)nb.addEventListener('click',handleNext);
+  const l5=document.getElementById('ll50');if(l5)l5.addEventListener('click',useFifty);
+  const ls2=document.getElementById('llSk');if(ls2)ls2.addEventListener('click',useSkip);
+}
+
+render();
+</script>
+</body>
+</html>
